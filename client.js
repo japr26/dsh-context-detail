@@ -45,8 +45,13 @@ window.__ModuleLoader__.load({
         'tools.results.count': '{count} results',
         'tools.scan.unavailable': 'The session log could not be read; calls and results stay inside Messages.',
         'section.messages': 'Messages',
-        'messages.hint': 'Conversation only: prompts, assistant responses and reasoning. Tool definitions, call arguments and results are counted under Tools.',
-        'messages.user': 'Your prompts',
+        'messages.hint': 'Everything the model reads as a message. Your prompts are the ones you wrote; harness notices and compaction checkpoints are user messages the harness writes for you. Tool definitions, call arguments and results are counted under Tools.',
+        'messages.prompt': 'Your prompts',
+        'messages.prompt.title': 'Only the user messages you wrote yourself.',
+        'messages.notices': 'Harness notices',
+        'messages.notices.title': 'The <system-reminder> blocks the harness appends to a turn: session context, skill catalog changes, reminders.',
+        'messages.checkpoints': 'Compaction checkpoints',
+        'messages.checkpoints.title': 'The automatically generated summaries a compaction leaves as a user message.',
         'messages.assistant': 'Assistant responses',
         'messages.reasoning': 'Reasoning',
         'section.system': 'System prompt',
@@ -132,8 +137,13 @@ window.__ModuleLoader__.load({
         'tools.results.count': '{count} resultados',
         'tools.scan.unavailable': 'No se pudo leer el registro de la sesión; las llamadas y los resultados quedan dentro de Mensajes.',
         'section.messages': 'Mensajes',
-        'messages.hint': 'Solo conversación: tus prompts, las respuestas del asistente y su razonamiento. Las definiciones, los argumentos de las llamadas y los resultados se cuentan en Herramientas.',
-        'messages.user': 'Tus prompts',
+        'messages.hint': 'Todo lo que el modelo lee como mensaje. Tus prompts son los que escribiste tú; los avisos del harness y los resúmenes de compactación son mensajes de usuario que escribe el harness por ti. Las definiciones, los argumentos de las llamadas y los resultados se cuentan en Herramientas.',
+        'messages.prompt': 'Tus prompts',
+        'messages.prompt.title': 'Solo los mensajes de usuario que escribiste tú.',
+        'messages.notices': 'Avisos del harness',
+        'messages.notices.title': 'Los bloques <system-reminder> que el harness añade a cada turno: contexto de sesión, cambios del catálogo de skills, recordatorios.',
+        'messages.checkpoints': 'Resúmenes de compactación',
+        'messages.checkpoints.title': 'Los resúmenes que genera una compactación y que quedan como mensaje de usuario.',
         'messages.assistant': 'Respuestas del asistente',
         'messages.reasoning': 'Razonamiento',
         'section.system': 'Prompt del sistema',
@@ -490,7 +500,14 @@ window.__ModuleLoader__.load({
      */
     function toolUsageTokens(usage, split) {
       if (!usage || !split || !isNumber(split.messages) || split.messages <= 0) return null
-      const messageChars = usage.userChars + usage.assistantChars + usage.reasoningChars + usage.developerChars
+      const userChars = isNumber(usage.userChars) ? usage.userChars : 0
+      const noticeChars = isNumber(usage.noticeChars) ? usage.noticeChars : 0
+      const checkpointChars = isNumber(usage.checkpointChars) ? usage.checkpointChars : 0
+      const assistantChars = isNumber(usage.assistantChars) ? usage.assistantChars : 0
+      const reasoningChars = isNumber(usage.reasoningChars) ? usage.reasoningChars : 0
+      const developerChars = isNumber(usage.developerChars) ? usage.developerChars : 0
+      const messageChars = userChars + noticeChars + checkpointChars
+        + assistantChars + reasoningChars + developerChars
       const callChars = isNumber(usage.callChars) ? usage.callChars : 0
       const resultChars = isNumber(usage.resultChars) ? usage.resultChars : 0
       const toolChars = callChars + resultChars
@@ -516,9 +533,11 @@ window.__ModuleLoader__.load({
         toolTotal: split.tools + callTokens + resultTokens,
         calls: usage.calls,
         results: usage.results,
-        userTokens: tokensOf(usage.userChars, messageScale),
-        assistantTokens: tokensOf(usage.assistantChars, messageScale),
-        reasoningTokens: tokensOf(usage.reasoningChars, messageScale),
+        userTokens: tokensOf(userChars, messageScale),
+        noticeTokens: tokensOf(noticeChars, messageScale),
+        checkpointTokens: tokensOf(checkpointChars, messageScale),
+        assistantTokens: tokensOf(assistantChars, messageScale),
+        reasoningTokens: tokensOf(reasoningChars, messageScale),
         byTool: (usage.byTool || [])
           .map(row => ({
             name: row.name,
@@ -775,6 +794,21 @@ window.__ModuleLoader__.load({
       }
       entry.chars = blocksChars(blocks)
       if (event.type === 'system/message') entry.text = textOfBlocks(blocks)
+      if (event.type === 'user/message') {
+        // The harness writes part of its own content as user messages: the
+        // <system-reminder> block of every turn and the compaction checkpoints.
+        // They are told apart from what the person typed so the panel can show
+        // each one on its own line instead of calling all of it "your prompts".
+        entry.kind = 'prompt'
+        for (const block of blocks) {
+          if (!block || typeof block.text !== 'string') continue
+          if (block.text.includes('<compacted-summary>')) {
+            entry.kind = 'checkpoint'
+            break
+          }
+          if (block.text.includes('<system-reminder>')) entry.kind = 'notice'
+        }
+      }
       if (event.type === 'tool/result') {
         entry.resultCallId = typeof message.toolCallId === 'string' && message.toolCallId.length > 0
           ? message.toolCallId
@@ -793,6 +827,10 @@ window.__ModuleLoader__.load({
         resultChars: 0,
         userChars: 0,
         userCount: 0,
+        noticeChars: 0,
+        noticeCount: 0,
+        checkpointChars: 0,
+        checkpointCount: 0,
         assistantChars: 0,
         assistantCount: 0,
         reasoningChars: 0,
@@ -809,8 +847,16 @@ window.__ModuleLoader__.load({
       for (const [seq, entry] of surface) {
         if (dead.has(seq)) continue
         if (entry.type === 'user/message') {
-          usage.userChars += entry.chars
-          usage.userCount += 1
+          if (entry.kind === 'checkpoint') {
+            usage.checkpointChars += entry.chars
+            usage.checkpointCount += 1
+          } else if (entry.kind === 'notice') {
+            usage.noticeChars += entry.chars
+            usage.noticeCount += 1
+          } else {
+            usage.userChars += entry.chars
+            usage.userCount += 1
+          }
         } else if (entry.type === 'developer/message') {
           usage.developerChars += entry.chars
         } else if (entry.type === 'assistant/message') {
@@ -2051,9 +2097,11 @@ window.__ModuleLoader__.load({
         const messageSplitRows = toolSummary === null
           ? []
           : [
-            { key: 'user', label: t('messages.user'), tokens: toolSummary.userTokens },
+            { key: 'user', label: t('messages.prompt'), title: t('messages.prompt.title'), tokens: toolSummary.userTokens },
             { key: 'assistant', label: t('messages.assistant'), tokens: toolSummary.assistantTokens },
             { key: 'reasoning', label: t('messages.reasoning'), tokens: toolSummary.reasoningTokens },
+            { key: 'notice', label: t('messages.notices'), title: t('messages.notices.title'), tokens: toolSummary.noticeTokens },
+            { key: 'checkpoint', label: t('messages.checkpoints'), title: t('messages.checkpoints.title'), tokens: toolSummary.checkpointTokens },
           ].filter(row => row.tokens > 0)
 
         const messagesSection = messageSplitRows.length === 0
@@ -2064,7 +2112,7 @@ window.__ModuleLoader__.load({
               h('p', { key: 'hint', className: 'cdp-hint' }, t('messages.hint')),
               h('div', { key: 'rows', className: 'cdp-rows cdp-rows-tight' },
                 messageSplitRows.map(row => [
-                  h('span', { key: row.key + '-label', className: 'cdp-row-label' },
+                  h('span', { key: row.key + '-label', className: 'cdp-row-label', title: row.title },
                     h('i', { className: 'cdp-swatch cdp-dot-messages', 'aria-hidden': true }),
                     row.label),
                   h('span', { key: row.key + '-value', className: 'cdp-row-val' },
