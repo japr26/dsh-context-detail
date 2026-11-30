@@ -1093,6 +1093,61 @@ window.__ModuleLoader__.load({
       return promise
     }
 
+    // Every mounted consumer shares one read per session. A read taken before
+    // the session had a turn to measure would otherwise stay cached for the rest
+    // of the page — a fresh session has no compaction to watch, so nothing asked
+    // for a second read. The panel drops that read when the history moves past
+    // the turn it measured and tells every consumer to read again.
+    const logScanListeners = new Map()
+
+    function onLogScan(sessionId, listener) {
+      if (!sessionId) return () => {}
+      let set = logScanListeners.get(sessionId)
+      if (set === undefined) {
+        set = new Set()
+        logScanListeners.set(sessionId, set)
+      }
+      set.add(listener)
+      return () => {
+        const current = logScanListeners.get(sessionId)
+        if (current === undefined) return
+        current.delete(listener)
+        if (current.size === 0) logScanListeners.delete(sessionId)
+      }
+    }
+
+    function invalidateLogScan(sessionId) {
+      if (!sessionId) return
+      logScanCache.delete(sessionId)
+      logScanFailed.delete(sessionId)
+      const set = logScanListeners.get(sessionId)
+      if (set === undefined) return
+      for (const listener of [...set]) {
+        try {
+          listener()
+        } catch (error) {
+          /* one consumer failing must not stop the others */
+        }
+      }
+    }
+
+    /** Newest turn the loaded history knows, which a fresh read has to cover. */
+    function newestTurn(requests) {
+      if (!Array.isArray(requests)) return undefined
+      let turn
+      for (const request of requests) {
+        if (!request || !isNumber(request.turn)) continue
+        turn = turn === undefined ? request.turn : Math.max(turn, request.turn)
+      }
+      return turn
+    }
+
+    /** Turn the cached read measured, or undefined when it saw no usage sample. */
+    function scannedTurn(scan) {
+      const lastTurn = scan && scan.usage && scan.usage.lastTurn ? scan.usage.lastTurn : null
+      return lastTurn && isNumber(lastTurn.turn) ? lastTurn.turn : undefined
+    }
+
     /** First meaningful line of a notice, without the boilerplate prefix. */
     function noticeLabel(text) {
       const line = String(text || '').split('\n').find(part => part.trim().length > 0) || ''
@@ -1324,6 +1379,21 @@ window.__ModuleLoader__.load({
           }
         }, [props.sessionId])
 
+        // The read is shared and can be dropped when the session moves on: listen
+        // so this chip does not keep the numbers of the first, empty snapshot.
+        React.useEffect(() => {
+          const sessionId = props.sessionId
+          if (!sessionId) return undefined
+          let alive = true
+          return onLogScan(sessionId, () => {
+            ensureLogScan(ctx, sessionId)
+              .then(next => {
+                if (alive) setLogScan(next)
+              })
+              .catch(() => {})
+          })
+        }, [props.sessionId])
+
         const locale = ctx.locale.getLocale().active
         const used = isNumber(pressure && pressure.projectedTokens)
           ? pressure.projectedTokens
@@ -1493,6 +1563,12 @@ window.__ModuleLoader__.load({
         // Bumped when a compaction finished after the cached read, which re-runs
         // the shared scan so the newest compaction gets its measured numbers.
         const [scanNonce, setScanNonce] = React.useState(0)
+        // The read is shared: when the panel drops it, the strip reads again too
+        // instead of keeping the numbers of the first, empty snapshot.
+        React.useEffect(() => {
+          if (!sessionId) return undefined
+          return onLogScan(sessionId, () => setScanNonce(value => value + 1))
+        }, [sessionId])
         // The growth list can hold hundreds of rows, so it mounts only after the
         // section is opened, not on every projection tick of a streaming turn.
         const [growthOpen, setGrowthOpen] = React.useState(false)
@@ -1608,6 +1684,25 @@ window.__ModuleLoader__.load({
 
         const requests = trajectory && Array.isArray(trajectory.requests) ? trajectory.requests : []
         const prompt = latestPrompt(requests)
+
+        // A session that was read before its first turn caches a snapshot with no
+        // usage sample, no tool calls and no message text, and none of that ever
+        // changes on its own. When the history moves past the turn that read
+        // measured, drop it once per turn so the per-turn cache hit, the tool rows
+        // and the messages split fill in by themselves.
+        const newestKnownTurn = newestTurn(requests)
+        const rescanRef = React.useRef({ turn: undefined })
+        React.useEffect(() => {
+          if (!sessionId || newestKnownTurn === undefined) return undefined
+          if (logScan === null || logState === 'running') return undefined
+          if (scannedTurn(logScan) === newestKnownTurn) return undefined
+          if (rescanRef.current.turn === newestKnownTurn) return undefined
+          const timer = setTimeout(() => {
+            rescanRef.current = { turn: newestKnownTurn }
+            invalidateLogScan(sessionId)
+          }, 1200)
+          return () => clearTimeout(timer)
+        }, [sessionId, newestKnownTurn, logScan, logState])
         // The loaded window usually holds the newest request prompt, but after a
         // compaction (or a reload of a long session) it no longer does. The log
         // scan keeps the newest request header, which is the same catalog.
