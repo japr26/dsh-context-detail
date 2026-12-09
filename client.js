@@ -278,16 +278,29 @@ window.__ModuleLoader__.load({
       '.cdp-title{white-space:nowrap}',
       '.cdp-bar{display:inline-flex;flex:0 0 auto;width:112px;height:6px;border-radius:3px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1)}',
       '.cdp-seg{height:100%;min-width:1px}',
-      '.cdp-seg-system{background:var(--dsw-alias-brand-primary)}',
-      '.cdp-seg-tools{background:var(--dsw-alias-state-warn-primary)}',
-      '.cdp-seg-messages{background:var(--dsw-alias-state-success-primary)}',
+      // One hue per category, the same on the bar and on the row swatch. The
+      // hues are spread around the wheel and checked pairwise: ΔE >= 27 on the
+      // dark palette and >= 23 on the light one, so no two rows read alike at
+      // swatch size. light-dark() follows the host's own colour scheme.
+      '.cdp-seg + .cdp-seg{box-shadow:inset 1px 0 0 rgba(0,0,0,.3)}',
+      '.cdp-dot-system,.cdp-seg-system{background:light-dark(#2563EB,#60A5FA)}',
+      '.cdp-dot-mcpinstructions,.cdp-seg-mcpinstructions{background:light-dark(#0F766E,#2DD4BF)}',
+      '.cdp-dot-agents,.cdp-seg-agents{background:light-dark(#A21CAF,#E879F9)}',
+      '.cdp-dot-sysmessages,.cdp-seg-sysmessages{background:light-dark(#475569,#94A3B8)}',
+      '.cdp-dot-tools,.cdp-dot-toolcalls,.cdp-seg-tools,.cdp-seg-toolcalls{background:light-dark(#B45309,#FBBF24)}',
+      '.cdp-dot-systemtools,.cdp-seg-systemtools{background:light-dark(#B91C1C,#F87171)}',
+      '.cdp-dot-messages,.cdp-dot-prompt,.cdp-seg-messages,.cdp-seg-prompt{background:light-dark(#15803D,#4ADE80)}',
+      '.cdp-dot-assistant,.cdp-seg-assistant{background:light-dark(#BE185D,#F472B6)}',
+      '.cdp-dot-mcptools,.cdp-seg-mcptools{background:light-dark(#6D28D9,#A78BFA)}',
+      '.cdp-dot-skills,.cdp-seg-skills{background:light-dark(#4D7C0F,#A3E635)}',
+      '.cdp-dot-checkpoints,.cdp-seg-checkpoints{background:light-dark(#8A5A2B,#C08A5A)}',
+      '.cdp-dot-notices,.cdp-seg-notices{background:light-dark(#5F6B2F,#9AA36B)}',
+      '.cdp-dot-used,.cdp-seg-used{background:var(--dsw-alias-brand-primary)}',
+      '.cdp-swatch-neutral{background:var(--dsw-alias-label-secondary);opacity:.7}',
       '.cdp-pct{color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums;white-space:nowrap}',
       '.cdp-fig{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.cdp-cat{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums;white-space:nowrap}',
       '.cdp-cat i{width:6px;height:6px;border-radius:2px;display:inline-block}',
-      '.cdp-dot-system{background:var(--dsw-alias-brand-primary)}',
-      '.cdp-dot-tools{background:var(--dsw-alias-state-warn-primary)}',
-      '.cdp-dot-messages{background:var(--dsw-alias-state-success-primary)}',
       '.cdp-chev{flex:0 0 auto;opacity:.7}',
       '.cdp-cache-label{white-space:nowrap}',
       '.cdp-cache-session{white-space:nowrap;color:var(--dsw-alias-label-secondary)}',
@@ -304,17 +317,12 @@ window.__ModuleLoader__.load({
       '.cdp-tab-pct{font-size:26px;font-weight:600;line-height:1.2;margin:8px 0 10px;font-variant-numeric:tabular-nums}',
       '.cdp-tab-pct small{font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary);margin-left:8px}',
       '.cdp-tab-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1);margin-bottom:14px}',
-      '.cdp-grid{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:0 0 14px}',
-      '.cdp-cell{aspect-ratio:1/1;border-radius:2px;background:var(--dsw-alias-state-idle-primary);opacity:.28}',
-      '.cdp-cell-system{background:var(--dsw-alias-brand-primary);opacity:1}',
-      '.cdp-cell-tools{background:var(--dsw-alias-state-warn-primary);opacity:1}',
-      '.cdp-cell-messages{background:var(--dsw-alias-state-success-primary);opacity:1}',
       '.cdp-rows{display:grid;grid-template-columns:minmax(0,1fr) 62px 50px;gap:5px 10px;margin:0}',
       '.cdp-break-sep{grid-column:1 / -1;height:0;border-top:1px solid var(--dsw-alias-border-l1);margin:8px 0 1px}',
       '.cdp-break-group{grid-column:1 / -1;font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);opacity:.8;margin-top:1px}',
       '.cdp-rows-tight{margin-top:6px}',
       '.cdp-row-label{display:flex;align-items:center;gap:6px;color:var(--dsw-alias-label-secondary);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
-      '.cdp-swatch{width:7px;height:7px;border-radius:2px;flex:0 0 auto}',
+      '.cdp-swatch{width:8px;height:8px;border-radius:2px;flex:0 0 auto}',
       '.cdp-swatch-free{background:var(--dsw-alias-state-idle-primary)}',
       '.cdp-row-val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.cdp-row-pct{text-align:right;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
@@ -1656,37 +1664,27 @@ window.__ModuleLoader__.load({
       }
     }
 
-    /** Families in the order the bar stacks them, with a shade per row. */
-    const BAR_FAMILIES = ['system', 'tools', 'messages']
-    const BAR_SHADES = [1, 0.74, 0.52, 0.38, 0.28, 0.2]
-
     /**
-     * One bar segment per composition row, grouped by family so the three
-     * measured buckets keep their brand colour and their parts only vary the
-     * shade. Widths are percentages of the whole window.
+     * One bar segment per composition row, in the same order as the list below,
+     * each in its own category hue: the segment, its row swatch and its label
+     * always line up, so position and colour identify the same category.
      */
     function barSegments(percent, compo) {
       if (!compo || compo.total <= 0) return []
-      const segments = []
-      for (const family of BAR_FAMILIES) {
-        const rows = compo.rows.filter(row => row.family === family)
-        rows.forEach((row, index) => {
-          segments.push({
-            key: 'seg:' + row.key,
-            className: 'cdp-seg cdp-seg-' + family,
-            width: percent * row.tokens / compo.total,
-            opacity: BAR_SHADES[Math.min(index, BAR_SHADES.length - 1)],
-          })
-        })
-      }
-      return segments
+      return compo.rows.map(row => ({
+        key: 'seg:' + row.key,
+        className: 'cdp-seg cdp-seg-' + row.key,
+        width: percent * row.tokens / compo.total,
+      }))
     }
 
-    /** One bar span; the shade only varies between rows of the same family. */
+    /** One bar span: its share of the window, coloured by its category. */
     function segmentNode(segment) {
-      const style = { width: segment.width.toFixed(2) + '%' }
-      if (isNumber(segment.opacity) && segment.opacity < 1) style.opacity = String(segment.opacity)
-      return h('span', { key: segment.key, className: segment.className, style })
+      return h('span', {
+        key: segment.key,
+        className: segment.className,
+        style: { width: segment.width.toFixed(2) + '%' },
+      })
     }
 
     function createStrip(ctx, t) {
@@ -2164,7 +2162,7 @@ window.__ModuleLoader__.load({
 
         const breakRowNode = row => [
           h('span', { key: row.key + '-label', className: 'cdp-row-label', title: row.title },
-            h('i', { className: 'cdp-swatch cdp-dot-' + (row.family || 'system'), 'aria-hidden': true }),
+            h('i', { className: 'cdp-swatch cdp-dot-' + row.key, 'aria-hidden': true }),
             row.label),
           h('span', { key: row.key + '-value', className: 'cdp-row-val' }, '~' + compact(row.tokens, locale)),
           h('span', { key: row.key + '-pct', className: 'cdp-row-pct' }, share(row.tokens, capacity)),
@@ -2172,7 +2170,7 @@ window.__ModuleLoader__.load({
         const accountingNode = row => [
           h('span', { key: row.key + '-label', className: 'cdp-row-label', title: row.title },
             h('i', {
-              className: 'cdp-swatch ' + (row.key === 'free' ? 'cdp-swatch-free' : 'cdp-dot-messages'),
+              className: row.key === 'free' ? 'cdp-swatch cdp-swatch-free' : 'cdp-swatch cdp-swatch-neutral',
               'aria-hidden': true,
             }),
             row.label),

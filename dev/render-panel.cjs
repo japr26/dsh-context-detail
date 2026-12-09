@@ -462,6 +462,7 @@ renderComponent(captured.strip)
 <title>context-detail panel</title>
 <style>
   :root {
+    color-scheme: dark;
     --dsw-alias-label-primary: #f5f6f7;
     --dsw-alias-label-secondary: #9aa3ad;
     --dsw-alias-brand-primary: #4c8dff;
