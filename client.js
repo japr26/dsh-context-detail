@@ -343,17 +343,17 @@ window.__ModuleLoader__.load({
       '.cdp-cache-session{white-space:nowrap;color:var(--dsw-alias-label-secondary)}',
       '.cdp-cache-bar{display:inline-flex;flex:0 0 auto;width:34px;height:5px;border-radius:3px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1)}',
       '.cdp-cache-fill{display:block;height:100%;background:var(--dsw-alias-state-success-primary)}',
-      // The row gives up its parts from the widest to the shortest as its own
-      // width runs out. The container queries read the composer card width, so
-      // the family names survive in a wide composer even on a narrow viewport;
-      // the viewport rules are the fallback for an engine without containers.
+      // The row gives up its parts as its own width runs out, keeping the family
+      // names longest: the `~used / window` figures go first, then the session
+      // cache rate, then the family totals, then the chips themselves. The query
+      // reads the composer card width, not the viewport, so a wide composer keeps
+      // the names on a narrow window. Containers need Chromium 105 and the palette
+      // already needs light-dark() (123), so no viewport fallback is needed.
       '.cdp-root{container-type:inline-size}',
       '@container (max-width:800px){.cdp-fig{display:none}}',
-      '@container (max-width:700px){.cdp-cat-label{display:none}}',
+      '@container (max-width:700px){.cdp-cache-session{display:none}}',
+      '@container (max-width:640px){.cdp-cat-val{display:none}}',
       '@container (max-width:560px){.cdp-cat{display:none}}',
-      '@media (max-width:1100px){.cdp-fig{display:none}}',
-      '@media (max-width:980px){.cdp-cat-label{display:none}}',
-      '@media (max-width:900px){.cdp-cat{display:none}}',
 
       '.cdp-tab{height:100%;overflow:auto;box-sizing:border-box;padding:14px 16px 24px;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-primary)}',
       '.cdp-tab-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}',

@@ -564,6 +564,7 @@ ${body}
       const cache = left.querySelector('.cdp-strip')
       const cacheRect = cache ? cache.getBoundingClientRect() : null
       const chips = [...box.querySelectorAll('.cdp-cat')]
+      const sessionNode = box.querySelector('.cdp-cache-session')
       return {
         width: Math.round(root.getBoundingClientRect().width),
         cacheWidth: cacheRect ? Math.round(cacheRect.width) : null,
@@ -575,8 +576,10 @@ ${body}
         cats: chips.length,
         catsVisible: chips.filter(chip => getComputedStyle(chip).display !== 'none').length,
         labels: chips.filter(chip => getComputedStyle(chip.querySelector('.cdp-cat-label') || chip).display !== 'none').length,
+        values: chips.filter(chip => getComputedStyle(chip.querySelector('.cdp-cat-val') || chip).display !== 'none').length,
         chipText: chips.map(chip => chip.textContent),
         fig: getComputedStyle(box.querySelector('.cdp-fig')).display !== 'none',
+        cacheSession: sessionNode ? getComputedStyle(sessionNode).display !== 'none' : null,
         barWidth: Math.round(box.querySelector('.cdp-bar').getBoundingClientRect().width),
       }
     },
