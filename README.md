@@ -4,11 +4,12 @@ A DSH bundle that adds a context strip above the message composer and a **Contex
 
 ## What you see
 
-The strip prints the model window in use: a segmented bar, the percentage, `~used / window`, and the three family totals (system, tools, messages). On the opposite side of the same row, a small **cache** chip prints the **prompt-cache hit of the last turn**, with the session rate beside it. The row spans exactly the composer card, so the chip starts at the chat box's left edge and the context strip ends at its right edge: it derives that box from the host's own composer variables (`--dsh-composer-side-clearance`, `--dsh-composer-card-max-width`), the same ones the input card uses, so it stays aligned while the column, the sidebar or the width control changes size and needs no measured DOM. Either control opens the **Context** tab in the right sidebar, creating the column when it is collapsed.
+The strip prints the model window in use: a segmented bar, the percentage, `~used / window`, and the three family totals (system, tools, messages). Each total is a **labelled chip**, `Sistema 9,2K`, so a colour never appears on its own: the dot is the family's base colour, the name says which family it is, and hovering the chip names the rows that make that family up and where the colour is reused. On the opposite side of the same row, a small **cache** chip prints the **prompt-cache hit of the last turn**, with the session rate beside it. The row spans exactly the composer card, so the chip starts at the chat box's left edge and the context strip ends at its right edge: it derives that box from the host's own composer variables (`--dsh-composer-side-clearance`, `--dsh-composer-card-max-width`), the same ones the input card uses, so it stays aligned while the column, the sidebar or the width control changes size and needs no measured DOM. As the composer narrows the row gives up its parts in order — the `~used / window` figure first, then the family names, then the chips — and it does that from the composer's own width through a CSS container query, not from the window. Either control opens the **Context** tab in the right sidebar, creating the column when it is collapsed.
 
 The panel adds:
 
-- the occupancy headline, with a proportional bar whose **one segment per row** and shade per family are the same rows the list below prints;
+- the occupancy headline, with a **control that switches between two drawings of the same window**: **Bar** (one segment per breakdown row, in list order and colour, exactly proportional) and **Boxes** (400 boxes, each a quarter of a percent of the window, coloured by family). The active view is a solid pill, not a colour change, so the control says which drawing is on screen at a glance; the choice is remembered for the next time the tab opens;
+- the **box grid** is four times finer than the hundred-box grid the panel used before 2.0: forty columns of ten rows, so every box carries a quarter of the tokens it used to and takes a quarter of its area, while the grid keeps the height it had. Used boxes fill in family order and empty ones stay faint, and the legend under the grid names the three family colours;
 - **the breakdown**, twelve rows that add up to the measured window:
 
   | Family | Rows |
@@ -51,9 +52,9 @@ Every part of the plugin, in one place:
 
 | Part | What it is |
 | --- | --- |
-| **strip** (above the composer) | Segmented bar with one segment per breakdown row, percentage, `~used / window`; the three family chips appear when the viewport is wider than 1180 px. |
+| **strip** (above the composer) | Segmented bar with one segment per breakdown row, percentage, `~used / window`, and the three labelled family chips (`Sistema`, `Herramientas`, `Mensajes`) whose tooltip names the rows of each family; the chips drop their names, then themselves, as the composer narrows. |
 | **cache chip** (left of the strip) | Prompt-cache hit of the last turn (from the log's newest usage sample) with the session rate beside it (`tokenUsage`). |
-| **Context window** headline | Projected size of the next request over the model window, with the segmented bar. |
+| **Context window** headline | Projected size of the next request over the model window, with the control that switches the segmented bar for the quarter-percent box grid. |
 | **Breakdown** | Twelve attributed rows over the measured buckets, plus since-cache, free space and the deferred figures. |
 | **Tools** | Catalog tree: group → server → tool, with `defs` and `total` on every row, and the skills catalog closing the section. |
 | **Messages** | Five rows over the conversation part of the message bucket. |
@@ -75,6 +76,8 @@ Every part of the plugin, in one place:
 - A tool the catalog no longer carries but the session did call is still listed, under Plugins, with `—` in `defs`: its arguments and results are real, its definition share is unknown.
 - The two columns of the tree are shares of two measured buckets, never a second measurement: `defs` splits the measured definition total, `total` adds the arguments and results proportionally attributed from the log. A server or group row is the sum of its rows, so tiny rounding differences can show up against the row above.
 - Compactions and added notices start collapsed and expand in place; the compaction list shows every entry, and the counts on their rows are the real ones. When the log cannot be read, the compaction row falls back to the summarization request's own usage.
+- The box grid rounds to its own cell: a window at 42,37 % fills 169 boxes (42,25 %) and the remaining 0,12 % only shows when the next box completes, so the grid and the bar can differ by one box. Each family is also rounded to whole boxes, so a family smaller than half a box (0,125 % of the window) is listed in the breakdown but draws no box.
+- The two drawings are two ways to see the same composition, not two measurements: the bar keeps the exact proportions and the grid counts quarter-percent cells. The view button stores its choice in `localStorage` (`dsh-context-detail:view`); if storage is blocked the panel still switches for the session.
 - The panel needs a session; the hero screen has no right sidebar.
 
 ## Install
@@ -97,14 +100,14 @@ node dev/mock-tree.cjs
 
 Open it in any browser and run `[300, 335, 380, 460].map(w => mockTree.measure(w))`: it returns the right edge of every column at each sidebar width and `aligned: true` when the numbers of a row share the edge of their header.
 
-`dev/render-panel.cjs` goes further: it loads `client.js` with a fake React and a synthetic session log, renders the **real** panel and strip, copies the real stylesheet and writes `dev/panel.html`:
+`dev/render-panel.cjs` goes further: it loads `client.js` with a fake React and a synthetic session log, renders the **real** strip and **both** drawings of the real panel, copies the real stylesheet and writes `dev/panel.html`:
 
 ```sh
 node dev/render-panel.cjs
 node dev/serve.cjs            # http://127.0.0.1:8899/
 ```
 
-`mockPanel.measure(335)` sets the sidebar width and returns `aligned` plus, per grid, the right edge of every column — the check that the twelve rows, the tool tree and the section lists share their edges at 300, 335, 420 and 520 px. Serving it matters because a browser refuses `file://` pages with measured layout.
+`mockPanel.measure(335)` sets both panes to that sidebar width and returns, per pane, `aligned` plus the right edge of every grid column — the check that the twelve rows, the tool tree and the section lists share their edges at 300, 335, 420 and 520 px — and, for the box pane, the box count, the side of one box and the number of colours it uses (400 boxes, three family colours, and a box area that is a quarter of the old hundred-box grid at every width). `mockPanel.strip(width)` resizes the strip and returns whether the cache chip and the chips still fit at that composer width, how many family names are on screen and whether the `~used / window` figure is showing, which is how the container-query breakpoints are checked. Serving it matters because a browser refuses `file://` pages with measured layout.
 
 ## License
 

@@ -8,6 +8,13 @@ window.__ModuleLoader__.load({
     const TAB_ID = '@local/dsh-context-detail/context'
     const TAB_KIND = 'context-detail'
 
+    // The box view cuts the window into 400 boxes: ten rows of forty columns
+    // (the column count lives in the .cdp-grid rule). One box is a quarter of a
+    // percent of the window, so the grid is four times finer than the hundred-box
+    // one: each box keeps a quarter of its area, and forty columns of ten rows
+    // keep the grid the same height it had with twenty columns of five.
+    const GRID_CELLS = 400
+
     const DICTS = {
       en: {
         'strip.label': 'Context',
@@ -15,6 +22,20 @@ window.__ModuleLoader__.load({
         'strip.cache': 'Cache',
         'strip.cache.session': 'session {value}',
         'strip.cache.title': 'Prompt-cache hit — last turn {last} · session {session}',
+        'strip.cat.system': 'System',
+        'strip.cat.system.title': 'System family — ~{tokens} tokens, {share} of the window: {rows}. The dot repeats the family base colour (blue) in the strip, the panel and the box grid; the bar splits the window into rows, and every row keeps its own shade.',
+        'strip.cat.tools': 'Tools',
+        'strip.cat.tools.title': 'Tools family — ~{tokens} tokens, {share} of the window: {rows}. The dot repeats the family base colour (amber) in the strip, the panel and the box grid; the bar splits the window into rows, and every row keeps its own shade.',
+        'strip.cat.messages': 'Messages',
+        'strip.cat.messages.title': 'Messages family — ~{tokens} tokens, {share} of the window: {rows}. The dot repeats the family base colour (green) in the strip, the panel and the box grid; the bar splits the window into rows, and every row keeps its own shade.',
+        'strip.cat.sources': 'the sources the breakdown lists',
+        'view.group': 'Breakdown view',
+        'view.grid': 'Boxes',
+        'view.grid.title': 'One box per quarter of a percent of the window, coloured by family',
+        'view.grid.note': '1 box = {cell} % (~{size} tokens)',
+        'view.bar': 'Bar',
+        'view.bar.title': 'One segment per breakdown row, in list order and colour',
+        'view.bar.note': '1 segment per breakdown row',
         'tab.title': 'Context',
         'panel.title': 'Context window',
         'panel.subtitle': 'What the model reads on the next request',
@@ -143,6 +164,20 @@ window.__ModuleLoader__.load({
         'strip.cache': 'Caché',
         'strip.cache.session': 'sesión {value}',
         'strip.cache.title': 'Acierto de caché — último turno {last} · sesión {session}',
+        'strip.cat.system': 'Sistema',
+        'strip.cat.system.title': 'Familia sistema — ~{tokens} tokens, {share} de la ventana: {rows}. El punto repite el color base de la familia (azul) en la franja, el panel y la rejilla de cuadros; la barra reparte la ventana por filas, y cada fila lleva su propio tono.',
+        'strip.cat.tools': 'Herramientas',
+        'strip.cat.tools.title': 'Familia herramientas — ~{tokens} tokens, {share} de la ventana: {rows}. El punto repite el color base de la familia (ámbar) en la franja, el panel y la rejilla de cuadros; la barra reparte la ventana por filas, y cada fila lleva su propio tono.',
+        'strip.cat.messages': 'Mensajes',
+        'strip.cat.messages.title': 'Familia mensajes — ~{tokens} tokens, {share} de la ventana: {rows}. El punto repite el color base de la familia (verde) en la franja, el panel y la rejilla de cuadros; la barra reparte la ventana por filas, y cada fila lleva su propio tono.',
+        'strip.cat.sources': 'las fuentes que lista el desglose',
+        'view.group': 'Vista del desglose',
+        'view.grid': 'Cuadros',
+        'view.grid.title': 'Un cuadro por cada cuarto de punto porcentual de la ventana, coloreado por familia',
+        'view.grid.note': '1 cuadro = {cell} % (~{size} tokens)',
+        'view.bar': 'Barra',
+        'view.bar.title': 'Un tramo por fila del desglose, en el orden y el color de la lista',
+        'view.bar.note': '1 tramo por fila del desglose',
         'tab.title': 'Contexto',
         'panel.title': 'Ventana de contexto',
         'panel.subtitle': 'Lo que el modelo lee en la próxima petición',
@@ -272,11 +307,11 @@ window.__ModuleLoader__.load({
       '.cdp-side{display:flex;align-items:center;min-width:0}',
       '.cdp-side-left{flex:1 1 auto;justify-content:flex-start;overflow:hidden}',
       '.cdp-side-right{flex:0 0 auto;justify-content:flex-end}',
-      '.cdp-strip{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;padding:3px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}',
+      '.cdp-strip{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:100%;padding:3px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}',
       '.cdp-strip:hover{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l1)}',
       '.cdp-strip:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
       '.cdp-title{white-space:nowrap}',
-      '.cdp-bar{display:inline-flex;flex:0 0 auto;width:112px;height:6px;border-radius:3px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1)}',
+      '.cdp-bar{display:inline-flex;flex:0 0 auto;width:104px;height:6px;border-radius:3px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1)}',
       '.cdp-seg{height:100%;min-width:1px}',
       // One hue per category, the same on the bar and on the row swatch. The
       // hues are spread around the wheel and checked pairwise: ΔE >= 27 on the
@@ -299,15 +334,26 @@ window.__ModuleLoader__.load({
       '.cdp-swatch-neutral{background:var(--dsw-alias-label-secondary);opacity:.7}',
       '.cdp-pct{color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums;white-space:nowrap}',
       '.cdp-fig{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '.cdp-cat{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums;white-space:nowrap}',
-      '.cdp-cat i{width:6px;height:6px;border-radius:2px;display:inline-block}',
+      '.cdp-cat{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums;white-space:nowrap}',
+      '.cdp-cat i{width:6px;height:6px;border-radius:2px;display:inline-block;flex:0 0 auto}',
+      '.cdp-cat-label{color:var(--dsw-alias-label-secondary)}',
+      '.cdp-cat-val{color:var(--dsw-alias-label-primary)}',
       '.cdp-chev{flex:0 0 auto;opacity:.7}',
       '.cdp-cache-label{white-space:nowrap}',
       '.cdp-cache-session{white-space:nowrap;color:var(--dsw-alias-label-secondary)}',
       '.cdp-cache-bar{display:inline-flex;flex:0 0 auto;width:34px;height:5px;border-radius:3px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1)}',
       '.cdp-cache-fill{display:block;height:100%;background:var(--dsw-alias-state-success-primary)}',
-      '@media (max-width:1180px){.cdp-cat{display:none}}',
-      '@media (max-width:980px){.cdp-fig{display:none}}',
+      // The row gives up its parts from the widest to the shortest as its own
+      // width runs out. The container queries read the composer card width, so
+      // the family names survive in a wide composer even on a narrow viewport;
+      // the viewport rules are the fallback for an engine without containers.
+      '.cdp-root{container-type:inline-size}',
+      '@container (max-width:800px){.cdp-fig{display:none}}',
+      '@container (max-width:700px){.cdp-cat-label{display:none}}',
+      '@container (max-width:560px){.cdp-cat{display:none}}',
+      '@media (max-width:1100px){.cdp-fig{display:none}}',
+      '@media (max-width:980px){.cdp-cat-label{display:none}}',
+      '@media (max-width:900px){.cdp-cat{display:none}}',
 
       '.cdp-tab{height:100%;overflow:auto;box-sizing:border-box;padding:14px 16px 24px;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-primary)}',
       '.cdp-tab-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}',
@@ -317,6 +363,27 @@ window.__ModuleLoader__.load({
       '.cdp-tab-pct{font-size:26px;font-weight:600;line-height:1.2;margin:8px 0 10px;font-variant-numeric:tabular-nums}',
       '.cdp-tab-pct small{font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary);margin-left:8px}',
       '.cdp-tab-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1);margin-bottom:14px}',
+      '.cdp-viewhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin:0 0 10px}',
+      '.cdp-switch{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1)}',
+      '.cdp-switch-btn{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:1.4;padding:3px 9px;border-radius:6px;cursor:pointer}',
+      '.cdp-switch-btn:hover{color:var(--dsw-alias-label-primary)}',
+      '.cdp-switch-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
+      // The active view is a solid pill with the label colour as its fill, so it
+      // stays unmistakable in either colour scheme: a brand fill would leave
+      // white text at about 3:1 in the dark palette.
+      '.cdp-switch-btn[aria-pressed="true"]{background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-layer-2);font-weight:600}',
+      '.cdp-view-note{color:var(--dsw-alias-label-secondary);font-size:10.5px;line-height:1.35;text-align:right;font-variant-numeric:tabular-nums}',
+      // A 1.5 px gap is what keeps a quarter-percent box at a quarter of the
+      // area of the old one-percent box at every sidebar width: 40 columns of
+      // ten rows over the same panel area would otherwise spend more on gaps.
+      '.cdp-grid{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:1.5px;margin:0 0 10px}',
+      '.cdp-cell{aspect-ratio:1/1;border-radius:1.5px;background:var(--dsw-alias-state-idle-primary);opacity:.28}',
+      '.cdp-cell-system{background:light-dark(#2563EB,#60A5FA);opacity:1}',
+      '.cdp-cell-tools{background:light-dark(#B45309,#FBBF24);opacity:1}',
+      '.cdp-cell-messages{background:light-dark(#15803D,#4ADE80);opacity:1}',
+      '.cdp-grid-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 12px;color:var(--dsw-alias-label-secondary);font-size:10.5px}',
+      '.cdp-grid-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}',
+      '.cdp-grid-legend i{width:7px;height:7px;border-radius:2px;flex:0 0 auto}',
       '.cdp-rows{display:grid;grid-template-columns:minmax(0,1fr) 62px 50px;gap:5px 10px;margin:0}',
       '.cdp-break-sep{grid-column:1 / -1;height:0;border-top:1px solid var(--dsw-alias-border-l1);margin:8px 0 1px}',
       '.cdp-break-group{grid-column:1 / -1;font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);opacity:.8;margin-top:1px}',
@@ -500,11 +567,17 @@ window.__ModuleLoader__.load({
       return { system, tools, messages }
     }
 
-    /** Distribute the filled share of a 100-cell grid across the three categories. */
+    /**
+     * Distribute the filled share of the box grid across the three families.
+     * One box is a quarter of a percent, so the grid holds 400 of them and the
+     * number of boxes is the smallest unit it can show: a window at 42,37 %
+     * fills 169 boxes (42,25 %) and the remaining 0,12 % waits for the next one.
+     */
     function cellCounts(percent, split) {
-      const filled = Math.max(0, Math.min(100, Math.round(percent)))
+      const filled = Math.max(0, Math.min(GRID_CELLS, Math.round(percent / 100 * GRID_CELLS)))
       if (!split) return [filled, 0, 0]
       const total = split.system + split.tools + split.messages
+      if (total <= 0) return [filled, 0, 0]
       let system = Math.round(filled * split.system / total)
       let tools = Math.round(filled * split.tools / total)
       let over = system + tools - filled
@@ -515,6 +588,40 @@ window.__ModuleLoader__.load({
         system = Math.max(0, system - over)
       }
       return [system, tools, Math.max(0, filled - system - tools)]
+    }
+
+    /**
+     * The three family totals the strip chips, the panel bar and the box grid
+     * draw. The breakdown rows add up to the measured buckets, so the families
+     * are the same three numbers whether they come from the rows or from the
+     * projection; the rows make them finer inside each family.
+     */
+    function familyTotals(compo, split) {
+      if (!compo || !Array.isArray(compo.rows) || compo.rows.length === 0) return split
+      const totals = { system: 0, tools: 0, messages: 0 }
+      for (const row of compo.rows) {
+        if (totals[row.family] !== undefined) totals[row.family] += row.tokens
+      }
+      return totals
+    }
+
+    /** The rows inside a family, in list order, for a chip tooltip. */
+    function familyRows(compo, family, t) {
+      if (!compo || !Array.isArray(compo.rows)) return ''
+      return compo.rows
+        .filter(row => row.family === family)
+        .map(row => t('break.' + row.key))
+        .join(', ')
+    }
+
+    /** The tooltip of a family chip: what the family is, its size and its colour. */
+    function familyTitle(t, locale, compo, totals, family, capacity) {
+      const tokens = totals ? totals[family] : undefined
+      return t('strip.cat.' + family + '.title', {
+        tokens: compact(tokens, locale),
+        share: share(tokens, capacity),
+        rows: familyRows(compo, family, t) || t('strip.cat.sources'),
+      })
     }
 
     function segmentWidths(percent, split) {
@@ -749,6 +856,30 @@ window.__ModuleLoader__.load({
         window.localStorage.setItem(SYSTEM_STORE_KEY, JSON.stringify(Object.fromEntries(kept)))
       } catch (error) {
         /* storage full or blocked: the session log still carries the text */
+      }
+    }
+
+    // The panel remembers which of its two drawings was left on screen, so a
+    // preference for the box grid survives a reload instead of resetting.
+    const VIEW_STORE_KEY = 'dsh-context-detail:view'
+    const VIEWS = ['bar', 'grid']
+
+    function readView() {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return 'bar'
+        const stored = window.localStorage.getItem(VIEW_STORE_KEY)
+        return VIEWS.includes(stored) ? stored : 'bar'
+      } catch (error) {
+        return 'bar'
+      }
+    }
+
+    function saveView(view) {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return
+        if (VIEWS.includes(view)) window.localStorage.setItem(VIEW_STORE_KEY, view)
+      } catch (error) {
+        /* storage full or blocked: the panel still switches for this session */
       }
     }
 
@@ -1795,14 +1926,20 @@ window.__ModuleLoader__.load({
           : segmentWidths(percent, rowSplit)
         // The three chips print the family totals the bar draws, so the strip
         // and the panel never disagree about what "system", "tools" and
-        // "messages" mean.
-        const familySplit = stripCompo === null
-          ? rowSplit
-          : {
-            system: stripCompo.rows.filter(row => row.family === 'system').reduce((sum, row) => sum + row.tokens, 0),
-            tools: stripCompo.rows.filter(row => row.family === 'tools').reduce((sum, row) => sum + row.tokens, 0),
-            messages: stripCompo.rows.filter(row => row.family === 'messages').reduce((sum, row) => sum + row.tokens, 0),
-          }
+        // "messages" mean. Each chip names its family, so the colour of its dot
+        // is not left to guesswork: the tooltip says which rows the family is
+        // made of and why it owns that base colour.
+        const familySplit = familyTotals(stripCompo, rowSplit)
+        const familyChips = familySplit === null
+          ? null
+          : ['system', 'tools', 'messages'].map(family => h('span', {
+            key: 'cat-' + family,
+            className: 'cdp-cat',
+            title: familyTitle(t, locale, stripCompo, familySplit, family, capacity),
+          },
+            h('i', { className: 'cdp-dot-' + family, 'aria-hidden': true }),
+            h('span', { className: 'cdp-cat-label' }, t('strip.cat.' + family)),
+            h('span', { className: 'cdp-cat-val' }, compact(familySplit[family], locale))))
 
         // Prompt-cache hit on the composer row: the newest turn when the log has
         // been read, the whole session otherwise.
@@ -1861,16 +1998,7 @@ window.__ModuleLoader__.load({
             ),
             h('span', { className: 'cdp-pct' }, percent + '%'),
             h('span', { className: 'cdp-fig' }, '~' + compact(used, locale) + ' / ' + compact(capacity, locale)),
-            rowSplit
-              ? [
-                h('span', { key: 'cat-system', className: 'cdp-cat' },
-                  h('i', { className: 'cdp-dot-system' }), compact(familySplit.system, locale)),
-                h('span', { key: 'cat-tools', className: 'cdp-cat' },
-                  h('i', { className: 'cdp-dot-tools' }), compact(familySplit.tools, locale)),
-                h('span', { key: 'cat-messages', className: 'cdp-cat' },
-                  h('i', { className: 'cdp-dot-messages' }), compact(familySplit.messages, locale)),
-              ]
-              : null,
+            familyChips,
             h('svg', {
               className: 'cdp-chev',
               width: 10,
@@ -2041,6 +2169,17 @@ window.__ModuleLoader__.load({
           if (!sessionId || systemText.length === 0 || systemResolved.source === 'saved') return
           saveSystemText(sessionId, systemText, systemResolved.seq)
         }, [sessionId, systemText, systemResolved.source, systemResolved.seq])
+
+        // The headline draws the window one of two ways: the bar keeps the exact
+        // proportions of the rows, the box grid counts quarter-percent cells. The
+        // control that switches them sits above both, and the bar is the default
+        // so the tab reads the way it did before the control existed; the choice
+        // is remembered for the next time the tab opens.
+        const [view, setView] = React.useState(readView)
+        const chooseView = next => {
+          setView(next)
+          saveView(next)
+        }
 
         const locale = ctx.locale.getLocale().active
         try {
@@ -2228,6 +2367,66 @@ window.__ModuleLoader__.load({
         const segments = compo !== null
           ? barSegments(percent, compo)
           : segmentWidths(percent, rowSplit)
+
+        // The box view: the same window, cut into quarter-percent boxes and
+        // coloured by family, so each box is a quarter of the tokens and a
+        // quarter of the area of the boxes the panel drew before. The boxes fill
+        // in family order, so the grid reads system, then tools, then messages.
+        const familySplit = familyTotals(compo, rowSplit)
+        const gridPercent = available ? Math.min(100, used / capacity * 100) : 0
+        const gridCounts = cellCounts(gridPercent, familySplit)
+        const gridCells = []
+        for (let index = 0; index < GRID_CELLS; index += 1) {
+          const family = index < gridCounts[0]
+            ? 'system'
+            : index < gridCounts[0] + gridCounts[1]
+              ? 'tools'
+              : index < gridCounts[0] + gridCounts[1] + gridCounts[2]
+                ? 'messages'
+                : null
+          gridCells.push(h('span', { key: index, className: family ? 'cdp-cell cdp-cell-' + family : 'cdp-cell' }))
+        }
+        const familyChip = family => h('span', {
+          key: 'legend-' + family,
+          title: familyTitle(t, locale, compo, familySplit, family, capacity),
+        },
+          h('i', { className: 'cdp-dot-' + family, 'aria-hidden': true }),
+          t('strip.cat.' + family))
+        const viewNote = view === 'grid'
+          ? t('view.grid.note', {
+            cell: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(100 / GRID_CELLS),
+            size: compact(isNumber(capacity) ? capacity / GRID_CELLS : undefined, locale),
+          })
+          : t('view.bar.note')
+        const viewHead = h('div', { className: 'cdp-viewhead' },
+          h('div', { className: 'cdp-switch', role: 'group', 'aria-label': t('view.group') },
+            h('button', {
+              type: 'button',
+              className: 'cdp-switch-btn',
+              'aria-pressed': view === 'grid',
+              title: t('view.grid.title'),
+              onClick: () => chooseView('grid'),
+            }, t('view.grid')),
+            h('button', {
+              type: 'button',
+              className: 'cdp-switch-btn',
+              'aria-pressed': view === 'bar',
+              title: t('view.bar.title'),
+              onClick: () => chooseView('bar'),
+            }, t('view.bar')),
+          ),
+          h('span', { className: 'cdp-view-note' }, viewNote),
+        )
+        const viewBody = view === 'grid'
+          ? [
+            available
+              ? h('div', { key: 'grid', className: 'cdp-grid', 'aria-hidden': true }, gridCells)
+              : null,
+            h('div', { key: 'legend', className: 'cdp-grid-legend' },
+              ['system', 'tools', 'messages'].map(familyChip)),
+          ].filter(Boolean)
+          : h('div', { key: 'bar', className: 'cdp-tab-bar', 'aria-hidden': true },
+            segments.map(segmentNode))
 
         const skillTotalSize = skills ? skills.entries.reduce((sum, entry) => sum + entry.size, 0) : 0
 
@@ -2810,9 +3009,8 @@ window.__ModuleLoader__.load({
             available ? percent + '%' : '—',
             h('small', {}, t('row.used')),
           ),
-          h('div', { className: 'cdp-tab-bar', 'aria-hidden': true },
-            segments.map(segmentNode),
-          ),
+          viewHead,
+          viewBody,
           breakList.length > 0
             ? h('div', { className: 'cdp-rows cdp-break' }, breakList)
             : null,

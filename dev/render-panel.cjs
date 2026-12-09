@@ -38,6 +38,7 @@ const css = rules.join('\n')
 let hooks = []
 let hookIndex = 0
 let effects = []
+let forcedView = null
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 const React = {
@@ -49,7 +50,14 @@ const React = {
   useState(initial) {
     const index = hookIndex
     hookIndex += 1
-    if (hooks.length <= index) hooks[index] = typeof initial === 'function' ? initial() : initial
+    if (hooks.length <= index) {
+      // The panel starts on the bar; a forced view renders the other half of
+      // the toggle without a click, so both views can be measured at once.
+      const seed = typeof initial === 'function' ? initial() : initial
+      hooks[index] = forcedView !== null && seed === 'bar'
+        ? forcedView
+        : seed
+    }
     return [hooks[index], value => {
       hooks[index] = typeof value === 'function' ? value(hooks[index]) : value
     }]
@@ -392,7 +400,8 @@ const props = {
 }
 
 // ------------------------------------------------------------- fake render
-async function renderComponent(component) {
+async function renderComponent(component, view) {
+  forcedView = view || null
   hooks = []
   let tree = null
   for (let pass = 0; pass < 6; pass += 1) {
@@ -404,6 +413,7 @@ async function renderComponent(component) {
     }
     await sleep(30)
   }
+  forcedView = null
   return tree
 }
 
@@ -425,6 +435,20 @@ function serialize(node) {
   if (props.className) attributes.push('class="' + escapeHtml(props.className) + '"')
   if (props.style) attributes.push('style="' + escapeHtml(styleOf(props.style)) + '"')
   if (props.title) attributes.push('title="' + escapeHtml(props.title) + '"')
+  if (props.role) attributes.push('role="' + escapeHtml(props.role) + '"')
+  if (props['aria-pressed'] !== undefined) {
+    attributes.push('aria-pressed="' + (props['aria-pressed'] ? 'true' : 'false') + '"')
+  }
+  if (props['aria-label']) attributes.push('aria-label="' + escapeHtml(props['aria-label']) + '"')
+  // The SVG nodes keep their geometry, otherwise the mock falls back to the
+  // default 300x150 box and the strip measures far wider than it really is.
+  for (const key of ['width', 'height', 'viewBox', 'preserveAspectRatio', 'cx', 'cy', 'r', 'd', 'fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin', 'vectorEffect']) {
+    if (props[key] === undefined || props[key] === null) continue
+    const name = key === 'viewBox' || key === 'preserveAspectRatio'
+      ? key
+      : key.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase())
+    attributes.push(name + '="' + escapeHtml(props[key]) + '"')
+  }
   return '<' + node.type + (attributes.length ? ' ' + attributes.join(' ') : '') + '>'
     + node.children.map(serialize).join('')
     + '</' + node.type + '>'
@@ -449,17 +473,24 @@ function countClass(tree, className) {
 renderComponent(captured.strip)
   .then(stripTree => {
     console.log('strip segments:', countClass(stripTree, 'cdp-seg'))
-    return renderComponent(captured.panel).then(panelTree => ({ stripTree, panelTree }))
+    console.log('strip family chips:', countClass(stripTree, 'cdp-cat'), 'labels:', countClass(stripTree, 'cdp-cat-label'))
+    return renderComponent(captured.panel, 'bar')
+      .then(barTree => renderComponent(captured.panel, 'grid').then(gridTree => ({ stripTree, barTree, gridTree })))
   })
-  .then(({ stripTree, panelTree }) => {
+  .then(({ stripTree, barTree, gridTree }) => {
   console.log('events calls:', sessionRemote.calls)
-  console.log('panel rows:', countClass(panelTree, 'cdp-row-label'), 'break:', countClass(panelTree, 'cdp-break'))
-  const body = '<div class="cdp-mock-strip">' + serialize(stripTree) + '</div>' + serialize(panelTree)
+  console.log('panel rows:', countClass(barTree, 'cdp-row-label'), 'break:', countClass(barTree, 'cdp-break'))
+  console.log('bar view segments:', countClass(barTree, 'cdp-seg'), 'grid cells:', countClass(gridTree, 'cdp-cell'))
+  const body = '<div id="stripbox"><div class="cdp-mock-strip">' + serialize(stripTree) + '</div></div>'
+    + '<div id="panes">'
+    + '<div class="cdp-pane" id="pane-bar">' + serialize(barTree) + '</div>'
+    + '<div class="cdp-pane" id="pane-grid">' + serialize(gridTree) + '</div>'
+    + '</div>'
   const page = `<!doctype html>
 <html lang="${activeLocale}">
 <head>
 <meta charset="utf-8">
-<title>context-detail panel</title>
+<title>context-detail panel and strip</title>
 <style>
   :root {
     color-scheme: dark;
@@ -475,34 +506,78 @@ renderComponent(captured.strip)
     --dsh-composer-card-max-width: 952px;
   }
   body { margin: 0; background: #17191c; }
-  #pane { width: 335px; padding: 0 16px; box-sizing: border-box; border-left: 1px solid var(--dsw-alias-border-l1); }
+  #stripbox { width: 952px; margin: 16px; }
+  #panes { display: flex; align-items: flex-start; gap: 20px; padding: 0 16px 24px; }
+  .cdp-pane { width: 335px; flex: 0 0 auto; overflow: hidden; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; }
 ${css}
 </style>
 </head>
 <body>
-<div id="pane">${body}</div>
+${body}
 <script>
+  const panes = () => [...document.querySelectorAll('.cdp-pane')]
+  const colors = nodes => [...new Set(nodes.map(node => getComputedStyle(node).backgroundColor))]
   window.mockPanel = {
     measure(width) {
-      const pane = document.getElementById('pane')
-      if (width) pane.style.width = width + 'px'
-      const grids = [...pane.querySelectorAll('.cdp-rows, .cdp-toolrows, .cdp-list')]
-      const report = grids.map(grid => {
-        const columns = new Map()
-        for (const cell of grid.children) {
-          const key = cell.className.split(' ')[0]
-          if (!columns.has(key)) columns.set(key, new Set())
-          columns.get(key).add(Math.round(cell.getBoundingClientRect().right))
+      const out = {}
+      for (const pane of panes()) {
+        if (width) pane.style.width = width + 'px'
+        const grids = [...pane.querySelectorAll('.cdp-rows, .cdp-toolrows, .cdp-list')]
+        const report = grids.map(grid => {
+          const columns = new Map()
+          for (const cell of grid.children) {
+            const key = cell.className.split(' ')[0]
+            if (!columns.has(key)) columns.set(key, new Set())
+            columns.get(key).add(Math.round(cell.getBoundingClientRect().right))
+          }
+          const ok = [...columns.values()].every(set => set.size <= 1)
+          return { grid: grid.className, ok, columns: [...columns.entries()].map(([key, set]) => key + ':' + [...set].join('/')) }
+        })
+        const cells = [...pane.querySelectorAll('.cdp-cell')]
+        const filled = cells.filter(cell => /cdp-cell-(system|tools|messages)/.test(cell.className))
+        const rect = cells.length > 0 ? cells[0].getBoundingClientRect() : null
+        const active = pane.querySelector('.cdp-switch-btn[aria-pressed="true"]')
+        out[pane.id] = {
+          width: Math.round(pane.getBoundingClientRect().width),
+          aligned: report.every(item => item.ok),
+          grids: report.length,
+          broken: report.filter(item => !item.ok),
+          segments: pane.querySelectorAll('.cdp-seg').length,
+          cells: cells.length,
+          filled: filled.length,
+          cellWidth: rect ? Math.round(rect.width * 100) / 100 : null,
+          cellHeight: rect ? Math.round(rect.height * 100) / 100 : null,
+          cellColors: colors(filled).length,
+          segmentColors: colors([...pane.querySelectorAll('.cdp-seg')]).length,
+          activeView: active ? active.textContent : null,
+          switches: pane.querySelectorAll('.cdp-switch-btn').length,
         }
-        const ok = [...columns.values()].every(set => set.size <= 1)
-        return { grid: grid.className, ok, columns: [...columns.entries()].map(([key, set]) => key + ':' + [...set].join('/')) }
-      })
+      }
+      return out
+    },
+    strip(width) {
+      const box = document.getElementById('stripbox')
+      if (width) box.style.width = width + 'px'
+      const root = box.querySelector('.cdp-root')
+      const left = box.querySelector('.cdp-side-left')
+      const right = box.querySelector('.cdp-side-right')
+      const cache = left.querySelector('.cdp-strip')
+      const cacheRect = cache ? cache.getBoundingClientRect() : null
+      const chips = [...box.querySelectorAll('.cdp-cat')]
       return {
-        width: Math.round(pane.getBoundingClientRect().width),
-        aligned: report.every(item => item.ok),
-        grids: report.length,
-        broken: report.filter(item => !item.ok),
-        segments: pane.querySelectorAll('.cdp-seg').length,
+        width: Math.round(root.getBoundingClientRect().width),
+        cacheWidth: cacheRect ? Math.round(cacheRect.width) : null,
+        cacheNeeded: cache ? cache.scrollWidth : null,
+        cacheClipped: cache ? cacheRect.width < cache.scrollWidth - 1 : false,
+        rightWidth: Math.round(right.getBoundingClientRect().width),
+        rightNeeded: right.scrollWidth,
+        rightClipped: right.scrollWidth > right.clientWidth + 1,
+        cats: chips.length,
+        catsVisible: chips.filter(chip => getComputedStyle(chip).display !== 'none').length,
+        labels: chips.filter(chip => getComputedStyle(chip.querySelector('.cdp-cat-label') || chip).display !== 'none').length,
+        chipText: chips.map(chip => chip.textContent),
+        fig: getComputedStyle(box.querySelector('.cdp-fig')).display !== 'none',
+        barWidth: Math.round(box.querySelector('.cdp-bar').getBoundingClientRect().width),
       }
     },
   }
