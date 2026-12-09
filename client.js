@@ -26,7 +26,7 @@ window.__ModuleLoader__.load({
         'row.free': 'Free space',
         'section.tools': 'Tools',
         'section.tools.none': 'No tool catalog in the loaded history',
-        'section.tools.hint': 'Definitions are the fixed catalog sent with every request. Tool calls carry the arguments of each use and tool results carry what each tool returned; both travel inside the messages, so they are counted here and not in Messages.',
+        'section.tools.hint': 'Definitions are the fixed catalog sent with every request. Tool calls carry the arguments of each use and tool results carry what each tool returned: both travel as messages, so the breakdown lists them on their own row and this section splits them per tool.',
         'tools.definitions': 'Definitions (catalog)',
         'tools.calls': 'Tool calls (arguments)',
         'tools.results': 'Tool results',
@@ -99,7 +99,43 @@ window.__ModuleLoader__.load({
         'tools.skills.catalog': 'Estimated from the installed skill catalog: the prompt text is not in the loaded history.',
         'tools.count': '{count} tools',
         'tools.more': '{count} more',
-        'panel.note': 'Category totals come from the measured context. Tools is the real tool context — the definitions catalog plus the arguments of every call and their results; Messages is conversation only. The calls/results split is read from the session log and distributed in proportion to the text each part contributes, so the rows approximate the measured total instead of billing it. The used figure is the projected next request, so the four rows can sit slightly below it. The split is approximate, about four characters per token. Reads only the session; no model request is made.',
+        'break.prompt': 'Messages',
+        'break.prompt.title': 'The user messages you wrote yourself, read from the session log.',
+        'break.assistant': 'Agent responses',
+        'break.assistant.title': 'Every assistant message: the text it answered with and the reasoning it streamed, from the session log.',
+        'break.toolcalls': 'Tool calls',
+        'break.toolcalls.title': 'The JSON arguments of every tool call plus what each tool returned. Both travel as messages, so they are counted inside the message bucket.',
+        'break.mcptools': 'MCP tools',
+        'break.mcptools.title': 'The definitions of the tools the MCP servers contributed to the request catalog.',
+        'break.systemtools': 'System tools',
+        'break.systemtools.title': 'The definitions of the tools registered by DSH itself and by plugins, outside the MCP servers.',
+        'break.system': 'System prompt',
+        'break.system.title': 'The standing instructions DSH sends before the conversation, minus the MCP sections, which have their own row.',
+        'break.skills': 'Skills',
+        'break.skills.title': 'The skill catalog the harness appends to the session: the names and descriptions the model uses to choose a skill.',
+        'break.mcpinstructions': 'MCP instructions',
+        'break.mcpinstructions.title': 'The literal instructions each MCP server publishes, appended to the system prompt as their own sections.',
+        'break.agents': 'Custom agents',
+        'break.agents.title': 'The agent, team and subagent sections the session registered, plus the catalog of children it launched.',
+        'break.sysmessages': 'System messages',
+        'break.sysmessages.title': 'The replacement notices a changed system prompt appends, plus the developer messages a tool registry adds.',
+        'break.notices': 'Harness notices',
+        'break.notices.title': 'The <system-reminder> blocks the harness appends to a turn, without the skill catalog, which has its own row.',
+        'break.checkpoints': 'Checkpoints',
+        'break.checkpoints.title': 'The compaction summaries that stay in context as user messages, read from the session log.',
+        'break.sinceCache': 'Since cache',
+        'break.sinceCache.title': 'The part of the newest request the provider billed as uncached input: what the prompt gained after the last cache write.',
+        'break.free': 'Free space',
+        'break.free.title': 'What is left of the context window after the next request: the capacity minus the projected prompt.',
+        'break.deferredTools': 'MCP (deferred)',
+        'break.deferredTools.title': 'Tools the request declares but does not send in full. Their schemas would join the prompt only when loaded.',
+        'break.deferredSkills': 'Skills (deferred)',
+        'break.deferredSkills.title': 'Skill bodies that are not in the prompt: only their catalog entry travels until one is invoked.',
+        'break.deferred.title': 'Outside the window',
+        'break.used': 'Used',
+        'section.system.sources': 'Instructions by source, as the session log recorded the sections of the prompt.',
+        'compaction.net': 'net saved {value}',
+        'panel.note': 'The rows add up to the measured context: the three buckets the projection reports — system prompt, tool catalog and messages — are distributed over the sources the session log can attribute. The prompt sections that survive keep their own share, the tool schemas are split by server, and the message bucket is cut into prompts, responses, calls, notices, skills and checkpoints. Tool calls and their results travel as messages, so they are cut out of that bucket instead of billed twice. The used figure is the projected next request, so the rows can sit slightly below it; the split is approximate, about four characters per token. Reads only the session; no model request is made.',
       },
       es: {
         'strip.label': 'Contexto',
@@ -118,7 +154,7 @@ window.__ModuleLoader__.load({
         'row.free': 'Espacio libre',
         'section.tools': 'Herramientas',
         'section.tools.none': 'Sin catálogo de herramientas en el historial cargado',
-        'section.tools.hint': 'Las definiciones son el catálogo fijo que viaja en cada petición. Las llamadas llevan los argumentos de cada uso y los resultados llevan lo que devolvió cada herramienta; ambos van dentro de los mensajes, así que se cuentan aquí y no en Mensajes.',
+        'section.tools.hint': 'Las definiciones son el catálogo fijo que viaja en cada petición. Las llamadas llevan los argumentos de cada uso y los resultados lo que devolvió cada herramienta: ambos viajan como mensajes, así que el desglose les da su propia fila y esta sección los reparte por herramienta.',
         'tools.definitions': 'Definiciones (catálogo)',
         'tools.calls': 'Llamadas (argumentos)',
         'tools.results': 'Resultados de herramientas',
@@ -191,7 +227,43 @@ window.__ModuleLoader__.load({
         'tools.skills.catalog': 'Estimado desde el catálogo instalado: el texto del prompt no está en el historial cargado.',
         'tools.count': '{count} herramientas',
         'tools.more': '{count} más',
-        'panel.note': 'Los totales por categoría vienen del contexto medido. Herramientas reúne el contexto real de herramientas — el catálogo de definiciones más los argumentos de cada llamada y sus resultados; Mensajes cuenta solo conversación. El reparto de llamadas y resultados se lee del registro de la sesión y se distribuye en proporción al texto que aporta cada parte, así que las filas aproximan el total medido sin facturarlo. La cifra en uso es la próxima petición proyectada, así que las cuatro filas pueden quedar algo por debajo. El reparto es aproximado, unos cuatro caracteres por token. Solo lee la sesión; no hace ninguna petición al modelo.',
+        'break.prompt': 'Mensajes',
+        'break.prompt.title': 'Los mensajes de usuario que escribiste tú, leídos del registro de la sesión.',
+        'break.assistant': 'Respuestas',
+        'break.assistant.title': 'Cada mensaje del asistente: el texto con el que respondió y el razonamiento que emitió, del registro de la sesión.',
+        'break.toolcalls': 'Llamadas',
+        'break.toolcalls.title': 'Los argumentos JSON de cada llamada más lo que devolvió cada herramienta. Ambos viajan como mensajes, así que se cuentan dentro del bloque de mensajes.',
+        'break.mcptools': 'Herramientas MCP',
+        'break.mcptools.title': 'Las definiciones de las herramientas que los servidores MCP aportaron al catálogo de la petición.',
+        'break.systemtools': 'Herramientas DSH',
+        'break.systemtools.title': 'Las definiciones de las herramientas que registran DSH y los plugins, fuera de los servidores MCP.',
+        'break.system': 'Prompt sistema',
+        'break.system.title': 'Las instrucciones fijas que DSH envía antes de la conversación, sin las secciones de MCP, que tienen su propia fila.',
+        'break.skills': 'Skills',
+        'break.skills.title': 'El catálogo de skills que el harness añade a la sesión: los nombres y descripciones con los que el modelo elige una skill.',
+        'break.mcpinstructions': 'Instrucciones MCP',
+        'break.mcpinstructions.title': 'Las instrucciones literales que publica cada servidor MCP, añadidas al prompt del sistema como secciones propias.',
+        'break.agents': 'Agentes',
+        'break.agents.title': 'Las secciones de agentes, equipos y subagentes que registró la sesión, más el catálogo de hijos que lanzó.',
+        'break.sysmessages': 'Mensajes sistema',
+        'break.sysmessages.title': 'Los avisos de reemplazo que añade un prompt del sistema cambiado, más los mensajes de desarrollador que inyecta un registro de herramientas.',
+        'break.notices': 'Avisos del harness',
+        'break.notices.title': 'Los bloques <system-reminder> que el harness añade a cada turno, sin el catálogo de skills, que tiene su propia fila.',
+        'break.checkpoints': 'Checkpoints',
+        'break.checkpoints.title': 'Los resúmenes de compactación que quedan en contexto como mensajes de usuario, leídos del registro de la sesión.',
+        'break.sinceCache': 'Desde caché',
+        'break.sinceCache.title': 'La parte de la petición más reciente que el proveedor cobró como entrada sin caché: lo que sumó el prompt tras la última escritura de caché.',
+        'break.free': 'Espacio libre',
+        'break.free.title': 'Lo que queda de la ventana de contexto tras la próxima petición: la capacidad menos el prompt proyectado.',
+        'break.deferredTools': 'MCP diferidas',
+        'break.deferredTools.title': 'Herramientas que la petición declara pero no envía completas. Sus esquemas entrarían en el prompt solo al cargarse.',
+        'break.deferredSkills': 'Skills diferidas',
+        'break.deferredSkills.title': 'Cuerpos de skills que no están en el prompt: solo viaja su entrada de catálogo hasta que se invoca una.',
+        'break.deferred.title': 'Fuera de la ventana',
+        'break.used': 'En uso',
+        'section.system.sources': 'Instrucciones por fuente, tal como el registro de la sesión anotó las secciones del prompt.',
+        'compaction.net': 'ahorro neto {value}',
+        'panel.note': 'Las filas suman el contexto medido: los tres bloques que publica la proyección — prompt del sistema, catálogo de herramientas y mensajes — se reparten entre las fuentes que el registro de la sesión puede atribuir. Las secciones del prompt que sobreviven conservan su parte, los esquemas se dividen por servidor y el bloque de mensajes se corta en prompts, respuestas, llamadas, avisos, skills y checkpoints. Las llamadas y sus resultados viajan como mensajes, así que se descuentan de ese bloque en vez de facturarse dos veces. La cifra en uso es la próxima petición proyectada, así que las filas pueden quedar algo por debajo; el reparto es aproximado, unos cuatro caracteres por token. Solo lee la sesión; no hace ninguna petición al modelo.',
       },
     }
 
@@ -237,7 +309,9 @@ window.__ModuleLoader__.load({
       '.cdp-cell-system{background:var(--dsw-alias-brand-primary);opacity:1}',
       '.cdp-cell-tools{background:var(--dsw-alias-state-warn-primary);opacity:1}',
       '.cdp-cell-messages{background:var(--dsw-alias-state-success-primary);opacity:1}',
-      '.cdp-rows{display:grid;grid-template-columns:minmax(0,1fr) 72px 56px;gap:5px 10px;margin:0}',
+      '.cdp-rows{display:grid;grid-template-columns:minmax(0,1fr) 62px 50px;gap:5px 10px;margin:0}',
+      '.cdp-break-sep{grid-column:1 / -1;height:0;border-top:1px solid var(--dsw-alias-border-l1);margin:8px 0 1px}',
+      '.cdp-break-group{grid-column:1 / -1;font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);opacity:.8;margin-top:1px}',
       '.cdp-rows-tight{margin-top:6px}',
       '.cdp-row-label{display:flex;align-items:center;gap:6px;color:var(--dsw-alias-label-secondary);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
       '.cdp-swatch{width:7px;height:7px;border-radius:2px;flex:0 0 auto}',
@@ -800,6 +874,9 @@ window.__ModuleLoader__.load({
         // They are told apart from what the person typed so the panel can show
         // each one on its own line instead of calling all of it "your prompts".
         entry.kind = 'prompt'
+        // The skill catalog travels inside a reminder, not inside the system
+        // prompt, so the share it takes is measured from the block itself.
+        entry.skillChars = 0
         for (const block of blocks) {
           if (!block || typeof block.text !== 'string') continue
           if (block.text.includes('<compacted-summary>')) {
@@ -807,6 +884,11 @@ window.__ModuleLoader__.load({
             break
           }
           if (block.text.includes('<system-reminder>')) entry.kind = 'notice'
+          if (block.text.includes('<available_skills>')) {
+            const open = block.text.indexOf('<available_skills>')
+            const close = block.text.indexOf('</available_skills>')
+            entry.skillChars += close > open ? (close + 19) - open : block.text.length - open
+          }
         }
       }
       if (event.type === 'tool/result') {
@@ -836,6 +918,9 @@ window.__ModuleLoader__.load({
         reasoningChars: 0,
         reasoningCount: 0,
         developerChars: 0,
+        developerCount: 0,
+        skillChars: 0,
+        skillCount: 0,
         byTool: [],
       }
       const tools = new Map()
@@ -853,12 +938,17 @@ window.__ModuleLoader__.load({
           } else if (entry.kind === 'notice') {
             usage.noticeChars += entry.chars
             usage.noticeCount += 1
+            if (entry.skillChars > 0) {
+              usage.skillChars += entry.skillChars
+              usage.skillCount += 1
+            }
           } else {
             usage.userChars += entry.chars
             usage.userCount += 1
           }
         } else if (entry.type === 'developer/message') {
           usage.developerChars += entry.chars
+          usage.developerCount += 1
         } else if (entry.type === 'assistant/message') {
           usage.assistantChars += entry.chars
           usage.assistantCount += 1
@@ -918,6 +1008,45 @@ window.__ModuleLoader__.load({
       }
     }
 
+    /**
+     * Replay the section metadata every `system/message` carries, oldest first,
+     * so the panel can price each source that still contributes to the prompt:
+     * the identity, the per-tool rules, the MCP server instructions and the
+     * skill/agent catalogs. A `reset` message replaces the whole set, a
+     * `retired` section leaves it, and the `noticeIndex` blocks are the
+     * replacement notices, counted apart from the sources.
+     */
+    function effectiveSections(updates) {
+      const state = new Map()
+      let noticeChars = 0
+      for (const update of updates) {
+        if (update.reset === true) state.clear()
+        for (const section of update.sections) {
+          const name = typeof section.name === 'string' ? section.name : ''
+          if (name.length === 0) continue
+          if (section.state === 'retired' || section.state === 'cleared') {
+            state.delete(name)
+            continue
+          }
+          const index = isNumber(section.contentIndex) ? section.contentIndex : -1
+          const chars = index >= 0 && index < update.chars.length ? update.chars[index] : 0
+          state.set(name, {
+            name,
+            order: isNumber(section.order) ? section.order : 0,
+            chars,
+          })
+        }
+        for (const section of update.sections) {
+          for (const index of Array.isArray(section.noticeIndex) ? section.noticeIndex : []) {
+            if (isNumber(index) && index >= 0 && index < update.chars.length) noticeChars += update.chars[index]
+          }
+        }
+      }
+      const sections = [...state.values()]
+        .sort((left, right) => left.order - right.order || left.name.localeCompare(right.name))
+      return { sections, noticeChars }
+    }
+
     /** Walk the session log backwards, one page at a time, collecting events. */
     async function scanSessionLog(remote, sessionId, signal, onProgress) {
       const starts = new Map()
@@ -927,6 +1056,8 @@ window.__ModuleLoader__.load({
       const dead = new Set()
       const callNames = new Map()
       const turnUsage = new Map()
+      const systemUpdates = []
+      const subagents = []
       let turns = 0
       // The newest request header carries the effective tool catalog. It is a
       // log-only event, so the scan keeps it for panels whose loaded window no
@@ -1007,6 +1138,22 @@ window.__ModuleLoader__.load({
             }
             continue
           }
+          if (event.type === 'subagent/catalog' || event.type === 'subagent/descriptor') {
+            const data = event.data && typeof event.data === 'object' ? event.data : {}
+            const label = typeof data.label === 'string' ? data.label : ''
+            const description = typeof data.description === 'string' ? data.description : ''
+            const agentId = typeof data.childId === 'string'
+              ? data.childId
+              : (typeof data.agentId === 'string' ? data.agentId : '')
+            if (label.length > 0 || description.length > 0 || agentId.length > 0) {
+              subagents.push({
+                key: event.type + ':' + String(event.seq),
+                label: label || agentId || '—',
+                chars: label.length + description.length,
+              })
+            }
+            continue
+          }
           if (event.type === 'tool/call') {
             const data = event.data && typeof event.data === 'object' ? event.data : {}
             if (typeof data.callId === 'string' && typeof data.name === 'string' && data.name.length > 0) {
@@ -1046,6 +1193,9 @@ window.__ModuleLoader__.load({
             }
           }
           if (event.type === 'system/message') {
+            const data = event.data && typeof event.data === 'object' ? event.data : {}
+            const message = data.message && typeof data.message === 'object' ? data.message : {}
+            const source = message.source && typeof message.source === 'object' ? message.source : null
             systems.push({
               seq: event.seq,
               chars: entry.chars,
@@ -1054,6 +1204,17 @@ window.__ModuleLoader__.load({
               label: noticeLabel(entry.text),
               op: event.surfaceOp,
             })
+            if (source !== null && Array.isArray(source.sections)) {
+              // Section metadata maps each source to the block it wrote, so the
+              // replay below can price every origin of the prompt that survives.
+              systemUpdates.push({
+                seq: event.seq,
+                reset: source.reset === true,
+                sections: source.sections,
+                chars: (Array.isArray(message.content) ? message.content : [])
+                  .map(block => (block && typeof block.text === 'string' ? block.text.length : 0)),
+              })
+            }
           }
         }
         if (onProgress) onProgress(logCompactionRows(starts, summaries))
@@ -1065,6 +1226,10 @@ window.__ModuleLoader__.load({
       const liveSystems = systems.filter(node => !dead.has(node.seq))
       const usage = foldLogSurface(surface, dead, callNames, turns)
       usage.lastTurn = summarizeTurnUsage(turnUsage)
+      // Every source that still contributes to the prompt, oldest update first.
+      usage.sections = effectiveSections(systemUpdates.sort((left, right) => left.seq - right.seq))
+      // One row per agent the session registered, newest last.
+      usage.subagents = subagents
       // Prompt size of every request, oldest first: the context growth series.
       usage.steps = [...turnUsage.values()]
         .sort((left, right) => left.seq - right.seq)
@@ -1085,6 +1250,11 @@ window.__ModuleLoader__.load({
         systemNodes: systems,
         split: systemSplit(liveSystems, systems),
         tools: latestTools,
+        // Tools the request declared but did not send in full: their schemas
+        // would enter the prompt only on demand.
+        deferredTools: Array.isArray(latestTools)
+          ? latestTools.filter(tool => tool && tool.deferLoading === true)
+          : [],
         usage,
       }
     }
@@ -1125,6 +1295,7 @@ window.__ModuleLoader__.load({
           split,
           systemText: split && typeof split.text === 'string' ? split.text : '',
           tools: Array.isArray(result.tools) ? result.tools : null,
+          deferredTools: Array.isArray(result.deferredTools) ? result.deferredTools : [],
           usage: result.usage,
         }
         logScanCache.set(sessionId, next)
@@ -1365,6 +1536,159 @@ window.__ModuleLoader__.load({
       return { text: '', source: 'none', seq: undefined }
     }
 
+    /**
+     * Cut the measured window into the sources the session log can attribute.
+     *
+     * The three measured buckets stay exact: the system prompt is distributed
+     * over the sections that survive in the prompt, the tool catalog over the
+     * schemas the request carried, and the messages over the text the log holds
+     * for each kind of message. Every family adds up to its measured bucket, so
+     * the rows sum to the window instead of each claiming the whole of it.
+     *
+     * @returns composition rows, the two deferred figures and the accounting
+     *   rows; `null` before the projection reports a split.
+     */
+    function composition(input) {
+      const split = input.split
+      if (!split) return null
+      const usage = input.usage && typeof input.usage === 'object' ? input.usage : {}
+      const sectionInfo = usage.sections && typeof usage.sections === 'object' ? usage.sections : null
+      const sections = sectionInfo && Array.isArray(sectionInfo.sections) ? sectionInfo.sections : []
+      const tools = Array.isArray(input.tools) ? input.tools : []
+      const capacity = input.capacity
+
+      // ----- system family: the sources that survive in the prompt
+      let systemChars = 0
+      let mcpChars = 0
+      let agentChars = 0
+      for (const section of sections) {
+        const name = typeof section.name === 'string' ? section.name : ''
+        const chars = isNumber(section.chars) ? section.chars : 0
+        if (name.startsWith('mcp:') || name === 'mcp-resource-servers') mcpChars += chars
+        else if (/^(agent|subagent|custom-agent|team)/.test(name)) agentChars += chars
+        else systemChars += chars
+      }
+      const noticeChars = sectionInfo && isNumber(sectionInfo.noticeChars) ? sectionInfo.noticeChars : 0
+      const developerChars = isNumber(usage.developerChars) ? usage.developerChars : 0
+      const noSections = systemChars + mcpChars + agentChars + noticeChars <= 0
+      const systemSourceChars = systemChars + mcpChars + agentChars + noticeChars
+      const systemShare = chars => (noSections || systemSourceChars <= 0
+        ? 0
+        : split.system * chars / systemSourceChars)
+
+      // ----- tools family: the catalog the request carried
+      const active = []
+      let activeChars = 0
+      let deferredChars = 0
+      for (const tool of tools) {
+        const chars = safeStringify(tool).length
+        if (tool && tool.deferLoading === true) {
+          deferredChars += chars
+          continue
+        }
+        active.push({ name: typeof tool.name === 'string' ? tool.name : '', chars })
+        activeChars += chars
+      }
+      let mcpToolChars = 0
+      let otherToolChars = 0
+      for (const entry of active) {
+        if (/^mcp__/.test(entry.name)) mcpToolChars += entry.chars
+        else otherToolChars += entry.chars
+      }
+      const toolChars = mcpToolChars + otherToolChars
+      const toolShare = chars => (toolChars <= 0 || split.tools <= 0 ? 0 : split.tools * chars / toolChars)
+      const deferredTokens = deferredChars > 0
+        ? (activeChars > 0 ? split.tools * deferredChars / activeChars : deferredChars / 4)
+        : 0
+
+      // ----- messages family: everything the model reads as a message
+      const number = value => (isNumber(value) ? value : 0)
+      const userChars = number(usage.userChars)
+      const assistantChars = number(usage.assistantChars) + number(usage.reasoningChars)
+      const toolCallChars = number(usage.callChars) + number(usage.resultChars)
+      const checkpointChars = number(usage.checkpointChars)
+      const skillChars = Math.min(number(usage.skillChars), number(usage.noticeChars))
+      const plainNoticeChars = Math.max(0, number(usage.noticeChars) - skillChars)
+      const messageChars = userChars + assistantChars + toolCallChars + checkpointChars
+        + plainNoticeChars + skillChars + developerChars
+      const messageShare = chars => (messageChars <= 0 ? 0 : split.messages * chars / messageChars)
+
+      const rows = [
+        { key: 'prompt', family: 'messages', tokens: messageShare(userChars) },
+        { key: 'assistant', family: 'messages', tokens: messageShare(assistantChars) },
+        { key: 'toolcalls', family: 'messages', tokens: messageShare(toolCallChars) },
+        { key: 'mcptools', family: 'tools', tokens: toolShare(mcpToolChars) },
+        { key: 'systemtools', family: 'tools', tokens: toolShare(otherToolChars) },
+        { key: 'system', family: 'system', tokens: noSections ? split.system : systemShare(systemChars) },
+        { key: 'skills', family: 'messages', tokens: messageShare(skillChars) },
+        { key: 'mcpinstructions', family: 'system', tokens: systemShare(mcpChars) },
+        { key: 'agents', family: 'system', tokens: systemShare(agentChars) },
+        { key: 'sysmessages', family: 'system', tokens: systemShare(noticeChars) },
+        { key: 'checkpoints', family: 'messages', tokens: messageShare(checkpointChars) },
+        { key: 'notices', family: 'messages', tokens: messageShare(plainNoticeChars + developerChars) },
+      ].filter(row => row.tokens > 0)
+      // A session without a tool catalog or without message text keeps the
+      // measured bucket on the row that owns it, so the rows still add up.
+      if (toolChars <= 0 && split.tools > 0) rows.push({ key: 'systemtools', family: 'tools', tokens: split.tools })
+      if (messageChars <= 0 && split.messages > 0) rows.push({ key: 'prompt', family: 'messages', tokens: split.messages })
+
+      const total = rows.reduce((sum, row) => sum + row.tokens, 0)
+      const lastTurn = usage.lastTurn && typeof usage.lastTurn === 'object' ? usage.lastTurn : null
+      return {
+        rows,
+        // One row per source that survives in the prompt, for the system section.
+        systemRows: sections
+          .map(section => ({
+            name: typeof section.name === 'string' ? section.name : '—',
+            chars: isNumber(section.chars) ? section.chars : 0,
+            tokens: systemShare(isNumber(section.chars) ? section.chars : 0),
+          }))
+          .filter(row => row.tokens > 0)
+          .sort((left, right) => right.tokens - left.tokens),
+        noticeTokens: systemShare(noticeChars),
+        total,
+        deferred: [
+          { key: 'deferredTools', tokens: deferredTokens, count: Array.isArray(input.deferredTools) ? input.deferredTools.length : 0 },
+          { key: 'deferredSkills', tokens: 0, count: 0 },
+        ].filter(row => row.tokens > 0),
+        sinceCache: lastTurn && isNumber(lastTurn.uncached) ? lastTurn.uncached : undefined,
+        free: isNumber(capacity) && isNumber(input.used) ? Math.max(0, capacity - input.used) : undefined,
+      }
+    }
+
+    /** Families in the order the bar stacks them, with a shade per row. */
+    const BAR_FAMILIES = ['system', 'tools', 'messages']
+    const BAR_SHADES = [1, 0.74, 0.52, 0.38, 0.28, 0.2]
+
+    /**
+     * One bar segment per composition row, grouped by family so the three
+     * measured buckets keep their brand colour and their parts only vary the
+     * shade. Widths are percentages of the whole window.
+     */
+    function barSegments(percent, compo) {
+      if (!compo || compo.total <= 0) return []
+      const segments = []
+      for (const family of BAR_FAMILIES) {
+        const rows = compo.rows.filter(row => row.family === family)
+        rows.forEach((row, index) => {
+          segments.push({
+            key: 'seg:' + row.key,
+            className: 'cdp-seg cdp-seg-' + family,
+            width: percent * row.tokens / compo.total,
+            opacity: BAR_SHADES[Math.min(index, BAR_SHADES.length - 1)],
+          })
+        })
+      }
+      return segments
+    }
+
+    /** One bar span; the shade only varies between rows of the same family. */
+    function segmentNode(segment) {
+      const style = { width: segment.width.toFixed(2) + '%' }
+      if (isNumber(segment.opacity) && segment.opacity < 1) style.opacity = String(segment.opacity)
+      return h('span', { key: segment.key, className: segment.className, style })
+    }
+
     function createStrip(ctx, t) {
       return function ContextDetailStrip(props) {
         const useProjection = props.useProjection
@@ -1460,7 +1784,27 @@ window.__ModuleLoader__.load({
             messages: stripToolSummary === null ? split.messages : stripToolSummary.messagesTokens,
           }
           : null
-        const segments = segmentWidths(percent, rowSplit)
+        const stripCompo = composition({
+          split,
+          used,
+          capacity,
+          usage: logScan && logScan.usage ? logScan.usage : null,
+          tools: logScan && Array.isArray(logScan.tools) ? logScan.tools : null,
+          deferredTools: logScan && Array.isArray(logScan.deferredTools) ? logScan.deferredTools : null,
+        })
+        const segments = stripCompo !== null
+          ? barSegments(percent, stripCompo)
+          : segmentWidths(percent, rowSplit)
+        // The three chips print the family totals the bar draws, so the strip
+        // and the panel never disagree about what "system", "tools" and
+        // "messages" mean.
+        const familySplit = stripCompo === null
+          ? rowSplit
+          : {
+            system: stripCompo.rows.filter(row => row.family === 'system').reduce((sum, row) => sum + row.tokens, 0),
+            tools: stripCompo.rows.filter(row => row.family === 'tools').reduce((sum, row) => sum + row.tokens, 0),
+            messages: stripCompo.rows.filter(row => row.family === 'messages').reduce((sum, row) => sum + row.tokens, 0),
+          }
 
         // Prompt-cache hit on the composer row: the newest turn when the log has
         // been read, the whole session otherwise.
@@ -1515,22 +1859,18 @@ window.__ModuleLoader__.load({
           },
             h('span', { className: 'cdp-title' }, t('strip.label')),
             h('span', { className: 'cdp-bar', 'aria-hidden': true },
-              segments.map(segment => h('span', {
-                key: segment.key,
-                className: segment.className,
-                style: { width: segment.width.toFixed(2) + '%' },
-              })),
+              segments.map(segmentNode),
             ),
             h('span', { className: 'cdp-pct' }, percent + '%'),
             h('span', { className: 'cdp-fig' }, '~' + compact(used, locale) + ' / ' + compact(capacity, locale)),
             rowSplit
               ? [
                 h('span', { key: 'cat-system', className: 'cdp-cat' },
-                  h('i', { className: 'cdp-dot-system' }), compact(rowSplit.system, locale)),
+                  h('i', { className: 'cdp-dot-system' }), compact(familySplit.system, locale)),
                 h('span', { key: 'cat-tools', className: 'cdp-cat' },
-                  h('i', { className: 'cdp-dot-tools' }), compact(rowSplit.tools, locale)),
+                  h('i', { className: 'cdp-dot-tools' }), compact(familySplit.tools, locale)),
                 h('span', { key: 'cat-messages', className: 'cdp-cat' },
-                  h('i', { className: 'cdp-dot-messages' }), compact(rowSplit.messages, locale)),
+                  h('i', { className: 'cdp-dot-messages' }), compact(familySplit.messages, locale)),
               ]
               : null,
             h('svg', {
@@ -1767,19 +2107,98 @@ window.__ModuleLoader__.load({
           ? Math.max(0, split.system - mainSystemTokens)
           : undefined
 
-        const rows = []
-        if (rowSplit) {
-          rows.push(
-            { key: 'system', label: t('row.system'), swatch: 'cdp-swatch cdp-dot-system', tokens: rowSplit.system },
-            { key: 'tools', label: t('row.tools'), swatch: 'cdp-swatch cdp-dot-tools', tokens: rowSplit.tools },
-            { key: 'messages', label: t('row.messages'), swatch: 'cdp-swatch cdp-dot-messages', tokens: rowSplit.messages },
-          )
-        } else if (available) {
-          rows.push({ key: 'used', label: t('row.used'), swatch: 'cdp-swatch cdp-dot-system', tokens: used })
-        }
-        if (available) {
-          rows.push({ key: 'free', label: t('row.free'), swatch: 'cdp-swatch cdp-swatch-free', tokens: Math.max(0, capacity - used) })
-        }
+        // The 2.0 breakdown: the measured window cut into every source the log
+        // can attribute, plus the two accounting rows and the deferred figures.
+        const compo = composition({
+          split,
+          used,
+          capacity,
+          usage: toolUsage,
+          tools: promptTools,
+          deferredTools: logScan && Array.isArray(logScan.deferredTools) ? logScan.deferredTools : null,
+        })
+        const fallbackRows = rowSplit
+          ? [
+            { key: 'system', family: 'system', tokens: rowSplit.system },
+            { key: 'tools', family: 'tools', tokens: rowSplit.tools },
+            { key: 'messages', family: 'messages', tokens: rowSplit.messages },
+          ]
+          : (available ? [{ key: 'used', family: 'system', tokens: used }] : [])
+        const breakRows = (compo === null || compo.rows.length === 0 ? fallbackRows : compo.rows)
+          .map(row => ({
+            key: row.key,
+            family: row.family,
+            tokens: row.tokens,
+            label: t('break.' + row.key),
+            title: t('break.' + row.key + '.title'),
+          }))
+        const accountingRows = [
+          compo !== null && compo.sinceCache !== undefined
+            ? { key: 'sinceCache', tokens: compo.sinceCache, label: t('break.sinceCache'), title: t('break.sinceCache.title') }
+            : null,
+          available
+            ? {
+              key: 'free',
+              tokens: Math.max(0, capacity - used),
+              label: t('break.free'),
+              title: t('break.free.title'),
+            }
+            : null,
+        ].filter(Boolean)
+        const deferredRows = compo === null
+          ? []
+          : compo.deferred.map(row => ({
+            key: row.key,
+            tokens: row.tokens,
+            count: row.count,
+            label: t('break.' + row.key),
+            title: t('break.' + row.key + '.title'),
+          }))
+        // Section headers print the same family totals the rows list, so a
+        // section can never claim a figure its own rows do not add up to.
+        const familyTokens = family => (compo === null
+          ? undefined
+          : compo.rows
+            .filter(row => row.family === family)
+            .reduce((sum, row) => sum + row.tokens, 0))
+
+        const breakRowNode = row => [
+          h('span', { key: row.key + '-label', className: 'cdp-row-label', title: row.title },
+            h('i', { className: 'cdp-swatch cdp-dot-' + (row.family || 'system'), 'aria-hidden': true }),
+            row.label),
+          h('span', { key: row.key + '-value', className: 'cdp-row-val' }, '~' + compact(row.tokens, locale)),
+          h('span', { key: row.key + '-pct', className: 'cdp-row-pct' }, share(row.tokens, capacity)),
+        ]
+        const accountingNode = row => [
+          h('span', { key: row.key + '-label', className: 'cdp-row-label', title: row.title },
+            h('i', {
+              className: 'cdp-swatch ' + (row.key === 'free' ? 'cdp-swatch-free' : 'cdp-dot-messages'),
+              'aria-hidden': true,
+            }),
+            row.label),
+          h('span', { key: row.key + '-value', className: 'cdp-row-val' }, '~' + compact(row.tokens, locale)),
+          h('span', { key: row.key + '-pct', className: 'cdp-row-pct' }, share(row.tokens, capacity)),
+        ]
+        const deferredNode = row => [
+          h('span', { key: row.key + '-label', className: 'cdp-row-label cdp-muted', title: row.title },
+            h('i', { className: 'cdp-swatch cdp-swatch-free', 'aria-hidden': true }),
+            row.label + (row.count > 0 ? ' (' + row.count + ')' : '')),
+          h('span', { key: row.key + '-value', className: 'cdp-row-val cdp-muted' }, '~' + compact(row.tokens, locale)),
+          h('span', { key: row.key + '-pct', className: 'cdp-row-pct' }, share(row.tokens, capacity)),
+        ]
+        const breakList = [
+          ...breakRows.flatMap(breakRowNode),
+          ...(accountingRows.length > 0
+            ? [h('span', { key: 'break-sep', className: 'cdp-break-sep' }, '')]
+              .concat(accountingRows.flatMap(accountingNode))
+            : []),
+          ...(deferredRows.length > 0
+            ? [
+              h('span', { key: 'break-sep-deferred', className: 'cdp-break-sep' }, ''),
+              h('span', { key: 'break-deferred-title', className: 'cdp-break-group' }, t('break.deferred.title')),
+            ].concat(deferredRows.flatMap(deferredNode))
+            : []),
+        ]
 
         const usageInfo = usageDetail(usage)
         // The skill catalog is parsed from the prompt the loaded window carries.
@@ -1806,20 +2225,11 @@ window.__ModuleLoader__.load({
             ? split.system * (skills.chars / systemText.length)
             : Math.min(skillChars / 4, split ? split.system : skillChars / 4))
 
-        const counts = cellCounts(percent, rowSplit)
-        const cells = []
-        for (let index = 0; index < 100; index += 1) {
-          const filledClass = index < counts[0]
-            ? 'cdp-cell cdp-cell-system'
-            : index < counts[0] + counts[1]
-              ? 'cdp-cell cdp-cell-tools'
-              : index < counts[0] + counts[1] + counts[2]
-                ? 'cdp-cell cdp-cell-messages'
-                : 'cdp-cell'
-          cells.push(h('span', { key: index, className: filledClass }))
-        }
-
-        const segments = segmentWidths(percent, rowSplit)
+        // The panel draws the same families the rows list: one segment per
+        // composition row, shaded inside its family.
+        const segments = compo !== null
+          ? barSegments(percent, compo)
+          : segmentWidths(percent, rowSplit)
 
         const skillTotalSize = skills ? skills.entries.reduce((sum, entry) => sum + entry.size, 0) : 0
 
@@ -2025,7 +2435,7 @@ window.__ModuleLoader__.load({
         )
 
         const toolSection = foldSection('tools', t('section.tools'),
-          rowSplit ? '~' + compact(rowSplit.tools, locale) : undefined,
+          '~' + compact(familyTokens('tools') !== undefined ? familyTokens('tools') : (rowSplit ? rowSplit.tools : 0), locale),
           [
           h('p', { key: 'hint', className: 'cdp-hint' }, t('section.tools.hint')),
           toolNumericRows.length > 0
@@ -2107,7 +2517,7 @@ window.__ModuleLoader__.load({
         const messagesSection = messageSplitRows.length === 0
           ? null
           : foldSection('messages', t('section.messages'),
-            rowSplit ? '~' + compact(rowSplit.messages, locale) : undefined,
+            '~' + compact(familyTokens('messages') !== undefined ? familyTokens('messages') : (rowSplit ? rowSplit.messages : 0), locale),
             [
               h('p', { key: 'hint', className: 'cdp-hint' }, t('messages.hint')),
               h('div', { key: 'rows', className: 'cdp-rows cdp-rows-tight' },
@@ -2166,6 +2576,20 @@ window.__ModuleLoader__.load({
               h('span', { className: 'cdp-row-val' }, '~' + compact(mainSystemTokens, locale)),
               h('span', { className: 'cdp-row-pct' }, share(mainSystemTokens, capacity)),
             ),
+            compo !== null && compo.systemRows.length > 0
+              ? [
+                h('p', { key: 'sources-hint', className: 'cdp-hint' }, t('section.system.sources')),
+                h('ul', { key: 'sections', className: 'cdp-list' },
+                  compo.systemRows.slice(0, 40).map(row => [
+                    h('li', { key: 'sec:' + row.name, className: 'cdp-item', title: row.name },
+                      h('span', { className: 'cdp-mono' }, row.name)),
+                    h('li', { key: 'sec:' + row.name + '-value', className: 'cdp-item-val' },
+                      '~' + compact(row.tokens, locale)),
+                    h('li', { key: 'sec:' + row.name + '-pct', className: 'cdp-item-pct' },
+                      share(row.tokens, capacity)),
+                  ])),
+              ]
+              : null,
             systemText
               ? h('details', { key: 'text', className: 'cdp-details' },
                 h('summary', { className: 'cdp-summary' },
@@ -2223,6 +2647,11 @@ window.__ModuleLoader__.load({
                       // replaced, straight from the summary event.
                       entry.compacted !== undefined
                         ? t('compaction.compacted', { value: '~' + compact(entry.compacted, locale) })
+                        : null,
+                      entry.compacted !== undefined && entry.output !== undefined
+                        ? t('compaction.net', {
+                          value: '~' + compact(Math.max(0, entry.compacted - entry.output), locale),
+                        })
                         : null,
                       entry.items !== undefined
                         ? t('compaction.items', { count: entry.items })
@@ -2384,25 +2813,10 @@ window.__ModuleLoader__.load({
             h('small', {}, t('row.used')),
           ),
           h('div', { className: 'cdp-tab-bar', 'aria-hidden': true },
-            segments.map(segment => h('span', {
-              key: segment.key,
-              className: segment.className,
-              style: { width: segment.width.toFixed(2) + '%' },
-            })),
+            segments.map(segmentNode),
           ),
-          available ? h('div', { className: 'cdp-grid', 'aria-hidden': true }, cells) : null,
-          rows.length > 0
-            ? h('div', { className: 'cdp-rows' },
-              rows.map(row => [
-                h('span', { key: row.key + '-label', className: 'cdp-row-label' },
-                  h('i', { className: row.swatch, 'aria-hidden': true }), row.label),
-                h('span', { key: row.key + '-value', className: 'cdp-row-val' }, '~' + compact(row.tokens, locale)),
-                h('span', { key: row.key + '-pct', className: 'cdp-row-pct' },
-                  (row.key === 'free'
-                    ? Math.round(Math.max(0, 100 - percent) * 10) / 10
-                    : percentOf(row.tokens, capacity)) + '%'),
-              ]),
-            )
+          breakList.length > 0
+            ? h('div', { className: 'cdp-rows cdp-break' }, breakList)
             : null,
           toolSection,
           messagesSection,

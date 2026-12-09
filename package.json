@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-context-detail",
-  "version": "1.10.6",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Context strip and context panel with tool, plugin, skill and cache detail.",
+  "description": "Context strip and context panel that cut the context window into twelve attributed rows.",
   "license": "MIT",
   "author": "japr26",
   "repository": {
