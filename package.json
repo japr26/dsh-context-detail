@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-context-detail",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
-  "description": "Context strip and context panel that cut the context window into twelve attributed rows and draw them as a bar or as quarter-percent boxes.",
+  "description": "Context strip and context panel: the context window as twelve attributed rows in three collapsible categories, drawn as a segmented bar or as a grid of token boxes.",
   "license": "MIT",
   "author": "japr26",
   "repository": {

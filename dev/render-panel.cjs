@@ -436,6 +436,7 @@ function serialize(node) {
   if (props.style) attributes.push('style="' + escapeHtml(styleOf(props.style)) + '"')
   if (props.title) attributes.push('title="' + escapeHtml(props.title) + '"')
   if (props.role) attributes.push('role="' + escapeHtml(props.role) + '"')
+  if (props.open === true) attributes.push('open')
   if (props['aria-pressed'] !== undefined) {
     attributes.push('aria-pressed="' + (props['aria-pressed'] ? 'true' : 'false') + '"')
   }
@@ -534,9 +535,10 @@ ${body}
           return { grid: grid.className, ok, columns: [...columns.entries()].map(([key, set]) => key + ':' + [...set].join('/')) }
         })
         const cells = [...pane.querySelectorAll('.cdp-cell')]
-        const filled = cells.filter(cell => /cdp-cell-(system|tools|messages)/.test(cell.className))
+        const filled = cells.filter(cell => cell.className.trim() !== 'cdp-cell')
         const rect = cells.length > 0 ? cells[0].getBoundingClientRect() : null
         const active = pane.querySelector('.cdp-switch-btn[aria-pressed="true"]')
+        const groups = [...pane.querySelectorAll('.cdp-group')]
         out[pane.id] = {
           width: Math.round(pane.getBoundingClientRect().width),
           aligned: report.every(item => item.ok),
@@ -545,6 +547,12 @@ ${body}
           segments: pane.querySelectorAll('.cdp-seg').length,
           cells: cells.length,
           filled: filled.length,
+          groups: groups.length,
+          groupsOpen: groups.filter(group => group.open).length,
+          legend: pane.querySelectorAll('.cdp-legend-item').length,
+          bands: pane.querySelectorAll('.cdp-band').length,
+          bandColors: colors([...pane.querySelectorAll('.cdp-band')]).length,
+          segmentCellColors: colors(cells.filter(cell => /cdp-cell-/.test(cell.className) && !/^cdp-cell$/.test(cell.className))).length,
           cellWidth: rect ? Math.round(rect.width * 100) / 100 : null,
           cellHeight: rect ? Math.round(rect.height * 100) / 100 : null,
           cellColors: colors(filled).length,
@@ -581,6 +589,27 @@ ${body}
         fig: getComputedStyle(box.querySelector('.cdp-fig')).display !== 'none',
         cacheSession: sessionNode ? getComputedStyle(sessionNode).display !== 'none' : null,
         barWidth: Math.round(box.querySelector('.cdp-bar').getBoundingClientRect().width),
+      }
+    },
+    // The bar and the box grid must paint a row with the same colour: every
+    // filled box is compared with the swatch of its row in the bar view.
+    palette() {
+      const bar = document.getElementById('pane-bar')
+      const grid = document.getElementById('pane-grid')
+      const rowColor = key => getComputedStyle(bar.querySelector('.cdp-dot-' + key)).backgroundColor
+      const cells = [...grid.querySelectorAll('.cdp-cell')]
+      const cellKeys = [...new Set(cells
+        .map(cell => (cell.className.match(/cdp-cell-([a-z]+)/) || [])[1])
+        .filter(Boolean))]
+      const mismatched = cellKeys.filter(key => {
+        const cell = grid.querySelector('.cdp-cell-' + key)
+        return getComputedStyle(cell).backgroundColor !== rowColor(key)
+      })
+      return {
+        segments: [...new Set([...bar.querySelectorAll('.cdp-seg')].map(node => getComputedStyle(node).backgroundColor))],
+        dots: [...new Set([...bar.querySelectorAll('.cdp-row-label .cdp-swatch')].map(node => getComputedStyle(node).backgroundColor))],
+        cellKeys,
+        mismatched,
       }
     },
   }

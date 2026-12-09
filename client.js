@@ -9,11 +9,12 @@ window.__ModuleLoader__.load({
     const TAB_KIND = 'context-detail'
 
     // The box view cuts the window into 400 boxes: ten rows of forty columns
-    // (the column count lives in the .cdp-grid rule). One box is a quarter of a
-    // percent of the window, so the grid is four times finer than the hundred-box
-    // one: each box keeps a quarter of its area, and forty columns of ten rows
-    // keep the grid the same height it had with twenty columns of five.
+    // (the column count lives in the .cdp-grid rule). Every box is worth the
+    // same number of tokens, the window over 400, and it takes the colour of the
+    // breakdown row it belongs to, so the grid is the bar quantised.
     const GRID_CELLS = 400
+    // The three main categories, in the order every drawing prints them.
+    const FAMILIES = ['system', 'tools', 'messages']
 
     const DICTS = {
       en: {
@@ -23,16 +24,16 @@ window.__ModuleLoader__.load({
         'strip.cache.session': 'session {value}',
         'strip.cache.title': 'Prompt-cache hit — last turn {last} · session {session}',
         'strip.cat.system': 'System',
-        'strip.cat.system.title': 'System family — ~{tokens} tokens, {share} of the window: {rows}. The dot repeats the family base colour (blue) in the strip, the panel and the box grid; the bar splits the window into rows, and every row keeps its own shade.',
+        'strip.cat.system.title': 'System family — ~{tokens} tokens, {share} of the window: {rows}. The dot is the family colour (blue, the colour of its first row) and the same one the strip, the panel and the box grid use for it; inside, the bar splits the window into rows, each in its own shade.',
         'strip.cat.tools': 'Tools',
-        'strip.cat.tools.title': 'Tools family — ~{tokens} tokens, {share} of the window: {rows}. The dot repeats the family base colour (amber) in the strip, the panel and the box grid; the bar splits the window into rows, and every row keeps its own shade.',
+        'strip.cat.tools.title': 'Tools family — ~{tokens} tokens, {share} of the window: {rows}. The dot is the family colour (violet, the colour of its first row) and the same one the strip, the panel and the box grid use for it; inside, the bar splits the window into rows, each in its own shade.',
         'strip.cat.messages': 'Messages',
-        'strip.cat.messages.title': 'Messages family — ~{tokens} tokens, {share} of the window: {rows}. The dot repeats the family base colour (green) in the strip, the panel and the box grid; the bar splits the window into rows, and every row keeps its own shade.',
+        'strip.cat.messages.title': 'Messages family — ~{tokens} tokens, {share} of the window: {rows}. The dot is the family colour (green, the colour of its first row) and the same one the strip, the panel and the box grid use for it; inside, the bar splits the window into rows, each in its own shade.',
         'strip.cat.sources': 'the sources the breakdown lists',
         'view.group': 'Breakdown view',
         'view.grid': 'Boxes',
-        'view.grid.title': 'One box per quarter of a percent of the window, coloured by family',
-        'view.grid.note': '1 box = {cell} % (~{size} tokens)',
+        'view.grid.title': 'One box per ~{size} tokens, in the colour of the row it belongs to',
+        'view.grid.note': '1 box = ~{size} tokens',
         'view.bar': 'Bar',
         'view.bar.title': 'One segment per breakdown row, in list order and colour',
         'view.bar.note': '1 segment per breakdown row',
@@ -47,10 +48,9 @@ window.__ModuleLoader__.load({
         'row.free': 'Free space',
         'section.tools': 'Tools',
         'section.tools.none': 'No tool catalog in the loaded history',
-        'section.tools.hint': 'Definitions are the fixed catalog sent with every request. Tool calls carry the arguments of each use and tool results carry what each tool returned: both travel as messages, so the breakdown lists them on their own row and this section splits them per tool.',
-        'tools.definitions': 'Definitions (catalog)',
+        'section.tools.hint': 'The rows above repeat the two tool rows of the breakdown, with the definition each tool takes from the catalog; the calls row is split here into the arguments each call sent and the results it brought back. Deferred tools are outside the window, so they are not part of this tree.',
         'tools.calls': 'Tool calls (arguments)',
-        'tools.results': 'Tool results',
+        'tools.results': 'Tool calls (results)',
         'tools.title.definitions': 'One entry per tool: its name, description and the JSON schema of its parameters. It is re-sent with every request.',
         'tools.title.calls': 'The JSON arguments of every tool call the session recorded, read from the session log.',
         'tools.title.results': 'What each tool returned: file contents, command output, search results, in the session log.',
@@ -58,25 +58,47 @@ window.__ModuleLoader__.load({
         'tools.column.total': 'total',
         'tools.column.pct': '%',
         'tools.column.total.hint': 'Definitions plus the arguments and results the calls of these tools added.',
-        'tools.server': '{name} · {count} tools',
+        'tools.server': '{name} ({count})',
+        'tools.server.title': '{name} · tools: {count}',
         'tools.mcp.hint': 'Every MCP server the request carried, with the definitions of its tools and everything their calls add.',
         'tools.skills.title': 'The skill catalog travels inside the system prompt, so its size is part of the system bucket, not of Tools.',
         'tools.skills.scope': 'system prompt',
-        'tools.calls.count': '{count} calls',
-        'tools.results.count': '{count} results',
+        'tools.calls.count': 'calls: {count}',
+        'tools.results.count': 'results: {count}',
         'tools.scan.unavailable': 'The session log could not be read; calls and results stay inside Messages.',
         'section.messages': 'Messages',
-        'messages.hint': 'Everything the model reads as a message. Your prompts are the ones you wrote; harness notices and compaction checkpoints are user messages the harness writes for you. Tool definitions, call arguments and results are counted under Tools.',
-        'messages.prompt': 'Your prompts',
+        'messages.hint': 'Every row of the messages family, with the same names and numbers the breakdown prints. This section keeps a single level: the kind of message is already the finest attribution the log supports, the family grouping is printed above, and a category over it would only repeat that split. Tool calls and skills print where their detail lives.',
+        'messages.inTools': 'in Tools',
+        'messages.reasoning.note': 'Agent responses include the reasoning the model streamed (~{value}); the breakdown counts it inside that row.',
+        'messages.prompt': 'Your messages',
         'messages.prompt.title': 'Only the user messages you wrote yourself.',
         'messages.notices': 'Harness notices',
         'messages.notices.title': 'The <system-reminder> blocks the harness appends to a turn: session context, skill catalog changes, reminders.',
-        'messages.checkpoints': 'Compaction checkpoints',
+        'messages.checkpoints': 'Checkpoints',
         'messages.checkpoints.title': 'The automatically generated summaries a compaction leaves as a user message.',
-        'messages.assistant': 'Assistant responses',
+        'messages.assistant': 'Agent responses',
         'messages.reasoning': 'Reasoning',
         'section.system': 'System prompt',
         'section.system.hint': 'The standing instructions DSH sends before every conversation: identity, file and tool rules, the MCP server docs and the skill catalog. They are re-sent with every request, so this is the fixed cost paid before the conversation starts.',
+        'section.system.categories': 'The prompt sections grouped by the part that wrote them: `tool` documents one tool, `mcp` the instructions of one server, `team` the agents, and each other prefix names the harness module that appended it. Tool documentation, harness, deployment, file context, interface and app make up the System prompt row of the breakdown; MCP instructions and Agents have their own row, and the system notices are detailed under Added notices.',
+        'system.cat.tool': 'Tool docs',
+        'system.cat.tool.hint': 'One section per tool the prompt documents: its name, rules and schema.',
+        'system.cat.mcp': 'MCP instructions',
+        'system.cat.mcp.hint': 'The literal instructions each MCP server publishes, appended as their own prompt sections.',
+        'system.cat.harness': 'Harness',
+        'system.cat.harness.hint': 'The sections the harness writes about itself: identity and source rules.',
+        'system.cat.deployment': 'Deployment',
+        'system.cat.deployment.hint': 'The deployment prefix the host prepends to the prompt.',
+        'system.cat.context': 'Files in context',
+        'system.cat.context.hint': 'The file reference block the host adds so the model knows what it is reading.',
+        'system.cat.ui': 'Interface',
+        'system.cat.ui.hint': 'The interface rules the host appends: deliverable files and references.',
+        'system.cat.app': 'App',
+        'system.cat.app.hint': 'The sections describing the surface the session runs in.',
+        'system.cat.team': 'Agents',
+        'system.cat.team.hint': 'The agent, team and subagent sections the session registered.',
+        'system.cat.other': 'Other sections',
+        'system.cat.other.hint': 'Prompt sections whose origin has no category of its own yet; they are listed here instead of being dropped.',
         'section.system.none': 'The system prompt is outside the loaded history',
         'section.notices': 'Added notices',
         'system.show': 'Show the text',
@@ -112,15 +134,14 @@ window.__ModuleLoader__.load({
         'compaction.log.all': 'All {count} read from the session log, outside the loaded window.',
         'compaction.reading': 'Reading the session log…',
         'compaction.unavailable': 'The session log could not be read; only the loaded window is listed.',
-        'tools.mcp': 'MCP servers',
-        'tools.plugins': 'Plugins',
-        'tools.plugins.hint': 'Tools registered by DSH plugin packages',
+        'tools.mcp': 'MCP tools',
+        'tools.plugins': 'DSH tools',
+        'tools.plugins.hint': 'Tools registered by DSH itself and by plugin packages, outside the MCP servers.',
         'tools.skills': 'Skills',
         'tools.skills.none': 'The skill catalog is outside the loaded history',
         'tools.skills.catalog': 'Estimated from the installed skill catalog: the prompt text is not in the loaded history.',
-        'tools.count': '{count} tools',
         'tools.more': '{count} more',
-        'break.prompt': 'Messages',
+        'break.prompt': 'Your messages',
         'break.prompt.title': 'The user messages you wrote yourself, read from the session log.',
         'break.assistant': 'Agent responses',
         'break.assistant.title': 'Every assistant message: the text it answered with and the reasoning it streamed, from the session log.',
@@ -136,7 +157,7 @@ window.__ModuleLoader__.load({
         'break.skills.title': 'The skill catalog the harness appends to the session: the names and descriptions the model uses to choose a skill.',
         'break.mcpinstructions': 'MCP instructions',
         'break.mcpinstructions.title': 'The literal instructions each MCP server publishes, appended to the system prompt as their own sections.',
-        'break.agents': 'Custom agents',
+        'break.agents': 'Agents',
         'break.agents.title': 'The agent, team and subagent sections the session registered, plus the catalog of children it launched.',
         'break.sysmessages': 'System messages',
         'break.sysmessages.title': 'The replacement notices a changed system prompt appends, plus the developer messages a tool registry adds.',
@@ -154,9 +175,8 @@ window.__ModuleLoader__.load({
         'break.deferredSkills.title': 'Skill bodies that are not in the prompt: only their catalog entry travels until one is invoked.',
         'break.deferred.title': 'Outside the window',
         'break.used': 'Used',
-        'section.system.sources': 'Instructions by source, as the session log recorded the sections of the prompt.',
         'compaction.net': 'net saved {value}',
-        'panel.note': 'The rows add up to the measured context: the three buckets the projection reports — system prompt, tool catalog and messages — are distributed over the sources the session log can attribute. The prompt sections that survive keep their own share, the tool schemas are split by server, and the message bucket is cut into prompts, responses, calls, notices, skills and checkpoints. Tool calls and their results travel as messages, so they are cut out of that bucket instead of billed twice. The used figure is the projected next request, so the rows can sit slightly below it; the split is approximate, about four characters per token. Reads only the session; no model request is made.',
+        'panel.note': 'The rows add up to the measured context: the three buckets the projection reports — system prompt, tool catalog and messages — are distributed over the sources the session log can attribute. The prompt sections that survive keep their own share, the tool schemas are split by server, and the message bucket is cut into prompts, responses, calls, notices, skills and checkpoints. The rows are grouped in the three categories the bar draws, and the box grid is the same composition quantised: every box is worth the same number of tokens and takes the colour of its row. Tool calls and their results travel as messages, so they are cut out of that bucket instead of billed twice. The used figure is the projected next request, so the rows can sit slightly below it; the split is approximate, about four characters per token. Reads only the session; no model request is made.',
       },
       es: {
         'strip.label': 'Contexto',
@@ -165,16 +185,16 @@ window.__ModuleLoader__.load({
         'strip.cache.session': 'sesión {value}',
         'strip.cache.title': 'Acierto de caché — último turno {last} · sesión {session}',
         'strip.cat.system': 'Sistema',
-        'strip.cat.system.title': 'Familia sistema — ~{tokens} tokens, {share} de la ventana: {rows}. El punto repite el color base de la familia (azul) en la franja, el panel y la rejilla de cuadros; la barra reparte la ventana por filas, y cada fila lleva su propio tono.',
+        'strip.cat.system.title': 'Familia sistema — ~{tokens} tokens, {share} de la ventana: {rows}. El punto es el color de la familia (azul, el de su primera fila) y el mismo que la franja, el panel y la rejilla de cuadros usan para ella; dentro, la barra reparte la ventana por filas, y cada fila lleva su propio tono.',
         'strip.cat.tools': 'Herramientas',
-        'strip.cat.tools.title': 'Familia herramientas — ~{tokens} tokens, {share} de la ventana: {rows}. El punto repite el color base de la familia (ámbar) en la franja, el panel y la rejilla de cuadros; la barra reparte la ventana por filas, y cada fila lleva su propio tono.',
+        'strip.cat.tools.title': 'Familia herramientas — ~{tokens} tokens, {share} de la ventana: {rows}. El punto es el color de la familia (violeta, el de su primera fila) y el mismo que la franja, el panel y la rejilla de cuadros usan para ella; dentro, la barra reparte la ventana por filas, y cada fila lleva su propio tono.',
         'strip.cat.messages': 'Mensajes',
-        'strip.cat.messages.title': 'Familia mensajes — ~{tokens} tokens, {share} de la ventana: {rows}. El punto repite el color base de la familia (verde) en la franja, el panel y la rejilla de cuadros; la barra reparte la ventana por filas, y cada fila lleva su propio tono.',
+        'strip.cat.messages.title': 'Familia mensajes — ~{tokens} tokens, {share} de la ventana: {rows}. El punto es el color de la familia (verde, el de su primera fila) y el mismo que la franja, el panel y la rejilla de cuadros usan para ella; dentro, la barra reparte la ventana por filas, y cada fila lleva su propio tono.',
         'strip.cat.sources': 'las fuentes que lista el desglose',
         'view.group': 'Vista del desglose',
         'view.grid': 'Cuadros',
-        'view.grid.title': 'Un cuadro por cada cuarto de punto porcentual de la ventana, coloreado por familia',
-        'view.grid.note': '1 cuadro = {cell} % (~{size} tokens)',
+        'view.grid.title': 'Un cuadro por cada ~{size} tokens, en el color de la fila a la que pertenece',
+        'view.grid.note': '1 cuadro = ~{size} tokens',
         'view.bar': 'Barra',
         'view.bar.title': 'Un tramo por fila del desglose, en el orden y el color de la lista',
         'view.bar.note': '1 tramo por fila del desglose',
@@ -189,10 +209,9 @@ window.__ModuleLoader__.load({
         'row.free': 'Espacio libre',
         'section.tools': 'Herramientas',
         'section.tools.none': 'Sin catálogo de herramientas en el historial cargado',
-        'section.tools.hint': 'Las definiciones son el catálogo fijo que viaja en cada petición. Las llamadas llevan los argumentos de cada uso y los resultados lo que devolvió cada herramienta: ambos viajan como mensajes, así que el desglose les da su propia fila y esta sección los reparte por herramienta.',
-        'tools.definitions': 'Definiciones (catálogo)',
+        'section.tools.hint': 'Las filas de arriba repiten las dos filas de herramientas del desglose, con la definición que toma del catálogo cada herramienta; la fila de llamadas se abre aquí en los argumentos que envió cada llamada y los resultados que trajo. Las herramientas diferidas están fuera de la ventana, así que no forman parte de este árbol.',
         'tools.calls': 'Llamadas (argumentos)',
-        'tools.results': 'Resultados de herramientas',
+        'tools.results': 'Llamadas (resultados)',
         'tools.title.definitions': 'Una entrada por herramienta: su nombre, su descripción y el esquema JSON de sus parámetros. Viaja en cada petición.',
         'tools.title.calls': 'Los argumentos JSON de cada llamada a herramienta que registró la sesión, leídos del registro de sesión.',
         'tools.title.results': 'Lo que devolvió cada herramienta: contenido de archivos, salida de comandos, resultados de búsqueda, del registro de sesión.',
@@ -200,25 +219,47 @@ window.__ModuleLoader__.load({
         'tools.column.total': 'total',
         'tools.column.pct': '%',
         'tools.column.total.hint': 'Las definiciones más los argumentos y resultados que sumaron las llamadas de esas herramientas.',
-        'tools.server': '{name} · {count} herramientas',
+        'tools.server': '{name} ({count})',
+        'tools.server.title': '{name} · herramientas: {count}',
         'tools.mcp.hint': 'Cada servidor MCP que llevaba la petición, con las definiciones de sus herramientas y todo lo que suman sus llamadas.',
         'tools.skills.title': 'El catálogo de skills viaja dentro del system prompt, así que su tamaño es parte del bloque del sistema y no de Herramientas.',
-        'tools.skills.scope': 'prompt del sistema',
-        'tools.calls.count': '{count} llamadas',
-        'tools.results.count': '{count} resultados',
+        'tools.skills.scope': 'prompt',
+        'tools.calls.count': 'llamadas: {count}',
+        'tools.results.count': 'resultados: {count}',
         'tools.scan.unavailable': 'No se pudo leer el registro de la sesión; las llamadas y los resultados quedan dentro de Mensajes.',
         'section.messages': 'Mensajes',
-        'messages.hint': 'Todo lo que el modelo lee como mensaje. Tus prompts son los que escribiste tú; los avisos del harness y los resúmenes de compactación son mensajes de usuario que escribe el harness por ti. Las definiciones, los argumentos de las llamadas y los resultados se cuentan en Herramientas.',
-        'messages.prompt': 'Tus prompts',
+        'messages.hint': 'Todas las filas de la familia de mensajes, con los mismos nombres y las mismas cifras que imprime el desglose. Esta sección conserva un solo nivel: el tipo de mensaje ya es la atribución más fina que permite el registro, la agrupación por familia está impresa arriba, y una categoría encima de ella solo repetiría ese reparto. Las llamadas y las skills dicen en su fila dónde está su detalle.',
+        'messages.inTools': 'en Herramientas',
+        'messages.reasoning.note': 'Las respuestas del agente incluyen el razonamiento que emitió (~{value}); el desglose lo cuenta dentro de esa fila.',
+        'messages.prompt': 'Tus mensajes',
         'messages.prompt.title': 'Solo los mensajes de usuario que escribiste tú.',
         'messages.notices': 'Avisos del harness',
         'messages.notices.title': 'Los bloques <system-reminder> que el harness añade a cada turno: contexto de sesión, cambios del catálogo de skills, recordatorios.',
-        'messages.checkpoints': 'Resúmenes de compactación',
+        'messages.checkpoints': 'Checkpoints',
         'messages.checkpoints.title': 'Los resúmenes que genera una compactación y que quedan como mensaje de usuario.',
-        'messages.assistant': 'Respuestas del asistente',
+        'messages.assistant': 'Respuestas del agente',
         'messages.reasoning': 'Razonamiento',
         'section.system': 'Prompt del sistema',
         'section.system.hint': 'Las instrucciones fijas que DSH envía antes de cada conversación: identidad, reglas de archivos y herramientas, documentación de los MCP y catálogo de skills. Se reenvían en cada petición, así que es el coste fijo antes de escribir nada.',
+        'section.system.categories': 'Las secciones del prompt agrupadas por la parte que las escribió: `tool` documenta una herramienta, `mcp` las instrucciones de un servidor, `team` los agentes, y cada otro prefijo nombra el módulo del harness que la añadió. Documentación de herramientas, harness, despliegue, contexto de archivos, interfaz y aplicación forman la fila Prompt sistema del desglose; Instrucciones MCP y Agentes tienen fila propia, y los avisos del sistema se detallan en Avisos añadidos.',
+        'system.cat.tool': 'Docs de herramientas',
+        'system.cat.tool.hint': 'Una sección por herramienta documentada en el prompt: su nombre, sus reglas y su esquema.',
+        'system.cat.mcp': 'Instrucciones MCP',
+        'system.cat.mcp.hint': 'Las instrucciones literales que publica cada servidor MCP, añadidas como secciones propias del prompt.',
+        'system.cat.harness': 'Harness',
+        'system.cat.harness.hint': 'Las secciones que el harness escribe sobre sí mismo: identidad y reglas de origen.',
+        'system.cat.deployment': 'Despliegue',
+        'system.cat.deployment.hint': 'El prefijo de despliegue que el host antepone al prompt.',
+        'system.cat.context': 'Archivos en contexto',
+        'system.cat.context.hint': 'El bloque de referencias de archivos que añade el host para que el modelo sepa qué está leyendo.',
+        'system.cat.ui': 'Interfaz',
+        'system.cat.ui.hint': 'Las reglas de interfaz que añade el host: archivos entregables y sus referencias.',
+        'system.cat.app': 'Aplicación',
+        'system.cat.app.hint': 'Las secciones que describen la superficie en la que corre la sesión.',
+        'system.cat.team': 'Agentes',
+        'system.cat.team.hint': 'Las secciones de agentes, equipos y subagentes que registró la sesión.',
+        'system.cat.other': 'Otras secciones',
+        'system.cat.other.hint': 'Secciones del prompt cuyo origen aún no tiene categoría propia; se listan aquí en vez de descartarse.',
         'section.system.none': 'El prompt del sistema está fuera del historial cargado',
         'section.notices': 'Avisos añadidos',
         'system.show': 'Ver el texto',
@@ -254,17 +295,16 @@ window.__ModuleLoader__.load({
         'compaction.log.all': 'Las {count} se leyeron del registro de la sesión, fuera del historial cargado.',
         'compaction.reading': 'Leyendo el registro de la sesión…',
         'compaction.unavailable': 'No se pudo leer el registro de la sesión; solo se lista el historial cargado.',
-        'tools.mcp': 'Servidores MCP',
-        'tools.plugins': 'Plugins',
-        'tools.plugins.hint': 'Herramientas registradas por plugins de DSH',
+        'tools.mcp': 'Herramientas MCP',
+        'tools.plugins': 'Herramientas DSH',
+        'tools.plugins.hint': 'Herramientas que registran DSH y los plugins, fuera de los servidores MCP.',
         'tools.skills': 'Skills',
         'tools.skills.none': 'El catálogo de skills está fuera del historial cargado',
         'tools.skills.catalog': 'Estimado desde el catálogo instalado: el texto del prompt no está en el historial cargado.',
-        'tools.count': '{count} herramientas',
         'tools.more': '{count} más',
-        'break.prompt': 'Mensajes',
+        'break.prompt': 'Tus mensajes',
         'break.prompt.title': 'Los mensajes de usuario que escribiste tú, leídos del registro de la sesión.',
-        'break.assistant': 'Respuestas',
+        'break.assistant': 'Respuestas del agente',
         'break.assistant.title': 'Cada mensaje del asistente: el texto con el que respondió y el razonamiento que emitió, del registro de la sesión.',
         'break.toolcalls': 'Llamadas',
         'break.toolcalls.title': 'Los argumentos JSON de cada llamada más lo que devolvió cada herramienta. Ambos viajan como mensajes, así que se cuentan dentro del bloque de mensajes.',
@@ -280,7 +320,7 @@ window.__ModuleLoader__.load({
         'break.mcpinstructions.title': 'Las instrucciones literales que publica cada servidor MCP, añadidas al prompt del sistema como secciones propias.',
         'break.agents': 'Agentes',
         'break.agents.title': 'Las secciones de agentes, equipos y subagentes que registró la sesión, más el catálogo de hijos que lanzó.',
-        'break.sysmessages': 'Mensajes sistema',
+        'break.sysmessages': 'Mensajes del sistema',
         'break.sysmessages.title': 'Los avisos de reemplazo que añade un prompt del sistema cambiado, más los mensajes de desarrollador que inyecta un registro de herramientas.',
         'break.notices': 'Avisos del harness',
         'break.notices.title': 'Los bloques <system-reminder> que el harness añade a cada turno, sin el catálogo de skills, que tiene su propia fila.',
@@ -296,9 +336,8 @@ window.__ModuleLoader__.load({
         'break.deferredSkills.title': 'Cuerpos de skills que no están en el prompt: solo viaja su entrada de catálogo hasta que se invoca una.',
         'break.deferred.title': 'Fuera de la ventana',
         'break.used': 'En uso',
-        'section.system.sources': 'Instrucciones por fuente, tal como el registro de la sesión anotó las secciones del prompt.',
         'compaction.net': 'ahorro neto {value}',
-        'panel.note': 'Las filas suman el contexto medido: los tres bloques que publica la proyección — prompt del sistema, catálogo de herramientas y mensajes — se reparten entre las fuentes que el registro de la sesión puede atribuir. Las secciones del prompt que sobreviven conservan su parte, los esquemas se dividen por servidor y el bloque de mensajes se corta en prompts, respuestas, llamadas, avisos, skills y checkpoints. Las llamadas y sus resultados viajan como mensajes, así que se descuentan de ese bloque en vez de facturarse dos veces. La cifra en uso es la próxima petición proyectada, así que las filas pueden quedar algo por debajo; el reparto es aproximado, unos cuatro caracteres por token. Solo lee la sesión; no hace ninguna petición al modelo.',
+        'panel.note': 'Las filas suman el contexto medido: los tres bloques que publica la proyección — prompt del sistema, catálogo de herramientas y mensajes — se reparten entre las fuentes que el registro de la sesión puede atribuir. Las secciones del prompt que sobreviven conservan su parte, los esquemas se dividen por servidor y el bloque de mensajes se corta en prompts, respuestas, llamadas, avisos, skills y checkpoints. Las filas se agrupan en las tres categorías que dibuja la barra, y la rejilla de cuadros es la misma composición cuantizada: cada cuadro vale la misma cantidad de tokens y lleva el color de su fila. Las llamadas y sus resultados viajan como mensajes, así que se descuentan de ese bloque en vez de facturarse dos veces. La cifra en uso es la próxima petición proyectada, así que las filas pueden quedar algo por debajo; el reparto es aproximado, unos cuatro caracteres por token. Solo lee la sesión; no hace ninguna petición al modelo.',
       },
     }
 
@@ -313,24 +352,34 @@ window.__ModuleLoader__.load({
       '.cdp-title{white-space:nowrap}',
       '.cdp-bar{display:inline-flex;flex:0 0 auto;width:104px;height:6px;border-radius:3px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1)}',
       '.cdp-seg{height:100%;min-width:1px}',
-      // One hue per category, the same on the bar and on the row swatch. The
-      // hues are spread around the wheel and checked pairwise: ΔE >= 27 on the
-      // dark palette and >= 23 on the light one, so no two rows read alike at
-      // swatch size. light-dark() follows the host's own colour scheme.
+      // One hue per row, and the very same hue on every drawing of it: the bar
+      // segment, the row swatch, the category tree of the system prompt and the
+      // box of the grid. `cdp-dot-<row>` paints any element; `cdp-cell.cdp-cell-<row>`
+      // paints a box (the compound selector wins over the empty-box rule below).
+      // The twelve hues are spread around the wheel and checked pairwise: ΔE >= 27
+      // on the dark palette and >= 23 on the light one, so no two rows read alike
+      // at swatch size. light-dark() follows the host's own colour scheme.
       '.cdp-seg + .cdp-seg{box-shadow:inset 1px 0 0 rgba(0,0,0,.3)}',
-      '.cdp-dot-system,.cdp-seg-system{background:light-dark(#2563EB,#60A5FA)}',
-      '.cdp-dot-mcpinstructions,.cdp-seg-mcpinstructions{background:light-dark(#0F766E,#2DD4BF)}',
-      '.cdp-dot-agents,.cdp-seg-agents{background:light-dark(#A21CAF,#E879F9)}',
-      '.cdp-dot-sysmessages,.cdp-seg-sysmessages{background:light-dark(#475569,#94A3B8)}',
-      '.cdp-dot-tools,.cdp-dot-toolcalls,.cdp-seg-tools,.cdp-seg-toolcalls{background:light-dark(#B45309,#FBBF24)}',
-      '.cdp-dot-systemtools,.cdp-seg-systemtools{background:light-dark(#B91C1C,#F87171)}',
-      '.cdp-dot-messages,.cdp-dot-prompt,.cdp-seg-messages,.cdp-seg-prompt{background:light-dark(#15803D,#4ADE80)}',
-      '.cdp-dot-assistant,.cdp-seg-assistant{background:light-dark(#BE185D,#F472B6)}',
-      '.cdp-dot-mcptools,.cdp-seg-mcptools{background:light-dark(#6D28D9,#A78BFA)}',
-      '.cdp-dot-skills,.cdp-seg-skills{background:light-dark(#4D7C0F,#A3E635)}',
-      '.cdp-dot-checkpoints,.cdp-seg-checkpoints{background:light-dark(#8A5A2B,#C08A5A)}',
-      '.cdp-dot-notices,.cdp-seg-notices{background:light-dark(#5F6B2F,#9AA36B)}',
-      '.cdp-dot-used,.cdp-seg-used{background:var(--dsw-alias-brand-primary)}',
+      '.cdp-dot-system,.cdp-cell.cdp-cell-system{background:light-dark(#2563EB,#60A5FA)}',
+      '.cdp-dot-mcpinstructions,.cdp-cell.cdp-cell-mcpinstructions{background:light-dark(#0F766E,#2DD4BF)}',
+      '.cdp-dot-agents,.cdp-cell.cdp-cell-agents{background:light-dark(#A21CAF,#E879F9)}',
+      '.cdp-dot-sysmessages,.cdp-cell.cdp-cell-sysmessages{background:light-dark(#475569,#94A3B8)}',
+      '.cdp-dot-mcptools,.cdp-cell.cdp-cell-mcptools{background:light-dark(#6D28D9,#A78BFA)}',
+      '.cdp-dot-systemtools,.cdp-cell.cdp-cell-systemtools{background:light-dark(#B91C1C,#F87171)}',
+      '.cdp-dot-prompt,.cdp-cell.cdp-cell-prompt{background:light-dark(#15803D,#4ADE80)}',
+      '.cdp-dot-assistant,.cdp-cell.cdp-cell-assistant{background:light-dark(#BE185D,#F472B6)}',
+      '.cdp-dot-toolcalls,.cdp-cell.cdp-cell-toolcalls{background:light-dark(#B45309,#FBBF24)}',
+      '.cdp-dot-skills,.cdp-cell.cdp-cell-skills{background:light-dark(#4D7C0F,#A3E635)}',
+      '.cdp-dot-checkpoints,.cdp-cell.cdp-cell-checkpoints{background:light-dark(#8A5A2B,#C08A5A)}',
+      '.cdp-dot-notices,.cdp-cell.cdp-cell-notices{background:light-dark(#5F6B2F,#9AA36B)}',
+      // A category takes the colour of its first row, so its identity hue is
+      // never a colour its own segments do not use: azul para sistema (la fila
+      // del prompt), violeta para herramientas (herramientas MCP) y verde para
+      // mensajes (tus mensajes).
+      '.cdp-fam-system{background:light-dark(#2563EB,#60A5FA)}',
+      '.cdp-fam-tools{background:light-dark(#6D28D9,#A78BFA)}',
+      '.cdp-fam-messages{background:light-dark(#15803D,#4ADE80)}',
+      '.cdp-dot-used{background:var(--dsw-alias-brand-primary)}',
       '.cdp-swatch-neutral{background:var(--dsw-alias-label-secondary);opacity:.7}',
       '.cdp-pct{color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums;white-space:nowrap}',
       '.cdp-fig{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
@@ -362,8 +411,10 @@ window.__ModuleLoader__.load({
       '.cdp-tab-sub{margin:2px 0 0;color:var(--dsw-alias-label-secondary);font-size:11px}',
       '.cdp-tab-pct{font-size:26px;font-weight:600;line-height:1.2;margin:8px 0 10px;font-variant-numeric:tabular-nums}',
       '.cdp-tab-pct small{font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary);margin-left:8px}',
-      '.cdp-tab-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1);margin-bottom:14px}',
-      '.cdp-viewhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin:0 0 10px}',
+      '.cdp-tab-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1)}',
+      // The control and the three-category bar share one row: the bar is the
+      // window cut in three, the same split the chips and the groups print.
+      '.cdp-viewhead{display:flex;align-items:center;gap:10px;margin:0 0 8px}',
       '.cdp-switch{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1)}',
       '.cdp-switch-btn{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:1.4;padding:3px 9px;border-radius:6px;cursor:pointer}',
       '.cdp-switch-btn:hover{color:var(--dsw-alias-label-primary)}',
@@ -372,20 +423,40 @@ window.__ModuleLoader__.load({
       // stays unmistakable in either colour scheme: a brand fill would leave
       // white text at about 3:1 in the dark palette.
       '.cdp-switch-btn[aria-pressed="true"]{background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-layer-2);font-weight:600}',
-      '.cdp-view-note{color:var(--dsw-alias-label-secondary);font-size:10.5px;line-height:1.35;text-align:right;font-variant-numeric:tabular-nums}',
-      // A 1.5 px gap is what keeps a quarter-percent box at a quarter of the
-      // area of the old one-percent box at every sidebar width: 40 columns of
-      // ten rows over the same panel area would otherwise spend more on gaps.
+      '.cdp-fambar{display:flex;flex:1 1 auto;min-width:60px;height:8px;border-radius:4px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1)}',
+      '.cdp-band{height:100%;min-width:1px}',
+      '.cdp-band + .cdp-band{box-shadow:inset 1px 0 0 rgba(0,0,0,.3)}',
+      '.cdp-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 10px;color:var(--dsw-alias-label-secondary);font-size:10.5px}',
+      '.cdp-legend-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}',
+      '.cdp-legend-item i{width:7px;height:7px;border-radius:2px;flex:0 0 auto}',
+      '.cdp-legend-pct{color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}',
+      '.cdp-view-note{display:block;margin:6px 0 14px;color:var(--dsw-alias-label-secondary);font-size:10.5px;line-height:1.35;font-variant-numeric:tabular-nums}',
+      // Forty columns of ten rows: one box per fixed number of tokens, each box
+      // in its row's colour, the same colour the bar prints for that row.
       '.cdp-grid{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:1.5px;margin:0 0 10px}',
-      '.cdp-cell{aspect-ratio:1/1;border-radius:1.5px;background:var(--dsw-alias-state-idle-primary);opacity:.28}',
-      '.cdp-cell-system{background:light-dark(#2563EB,#60A5FA);opacity:1}',
-      '.cdp-cell-tools{background:light-dark(#B45309,#FBBF24);opacity:1}',
-      '.cdp-cell-messages{background:light-dark(#15803D,#4ADE80);opacity:1}',
-      '.cdp-grid-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 12px;color:var(--dsw-alias-label-secondary);font-size:10.5px}',
-      '.cdp-grid-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}',
-      '.cdp-grid-legend i{width:7px;height:7px;border-radius:2px;flex:0 0 auto}',
+      '.cdp-cell{aspect-ratio:1/1;border-radius:1.5px;background:color-mix(in srgb,var(--dsw-alias-state-idle-primary) 28%,transparent)}',
+      // The breakdown: one collapsible group per category, open by default. Its
+      // header takes the same three columns as the rows under it, and the rows
+      // only indent their label so the numbers stay aligned with the header.
+      '.cdp-break{margin:0 0 4px}',
+      '.cdp-group{display:block}',
+      '.cdp-group-summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 62px 50px;gap:10px;align-items:center;padding:4px 0;color:var(--dsw-alias-label-primary)}',
+      '.cdp-group-summary::-webkit-details-marker{display:none}',
+      '.cdp-group-title{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}',
+      '.cdp-group-title::before{content:"";flex:0 0 auto;width:0;height:0;border-left:5px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .15s;color:var(--dsw-alias-label-secondary)}',
+      '.cdp-group[open] > .cdp-group-summary .cdp-group-title::before{transform:rotate(90deg)}',
+      '.cdp-group-title i{width:8px;height:8px;border-radius:2px;flex:0 0 auto}',
+      '.cdp-group-val,.cdp-group-pct{text-align:right;font-variant-numeric:tabular-nums;font-weight:400;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.cdp-group > .cdp-rows{margin:0 0 6px}',
+      '.cdp-group .cdp-row-label{padding-left:14px}',
+      '.cdp-rows-split{border-top:1px solid var(--dsw-alias-border-l1);padding-top:8px;margin-top:8px}',
+      '.cdp-syscats{display:flex;flex-direction:column;gap:2px;margin:2px 0 10px}',
+      '.cdp-syscat{margin:0}',
+      // The category header and its elements share the breakdown's number
+      // columns, so a system category lines up with the row it belongs to.
+      '.cdp-syscat .cdp-summary-cols,.cdp-syscat .cdp-list{grid-template-columns:minmax(0,1fr) 62px 50px}',
+      '.cdp-syscat > .cdp-list{margin:4px 0 8px}',
       '.cdp-rows{display:grid;grid-template-columns:minmax(0,1fr) 62px 50px;gap:5px 10px;margin:0}',
-      '.cdp-break-sep{grid-column:1 / -1;height:0;border-top:1px solid var(--dsw-alias-border-l1);margin:8px 0 1px}',
       '.cdp-break-group{grid-column:1 / -1;font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);opacity:.8;margin-top:1px}',
       '.cdp-rows-tight{margin-top:6px}',
       '.cdp-row-label{display:flex;align-items:center;gap:6px;color:var(--dsw-alias-label-secondary);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
@@ -569,9 +640,10 @@ window.__ModuleLoader__.load({
 
     /**
      * Distribute the filled share of the box grid across the three families.
-     * One box is a quarter of a percent, so the grid holds 400 of them and the
-     * number of boxes is the smallest unit it can show: a window at 42,37 %
-     * fills 169 boxes (42,25 %) and the remaining 0,12 % waits for the next one.
+     * The grid holds 400 boxes of the same size, so a window at 42,37 % fills
+     * 169 boxes and the remaining 0,12 % waits for the next one. Only the
+     * fallback path without a log scan uses this; with a breakdown the boxes
+     * come from boxRuns, row by row.
      */
     function cellCounts(percent, split) {
       const filled = Math.max(0, Math.min(GRID_CELLS, Math.round(percent / 100 * GRID_CELLS)))
@@ -625,12 +697,12 @@ window.__ModuleLoader__.load({
     }
 
     function segmentWidths(percent, split) {
-      if (!split) return [{ key: 'used', className: 'cdp-seg cdp-seg-system', width: percent }]
+      if (!split) return [{ key: 'used', className: 'cdp-seg cdp-dot-used', width: percent }]
       const total = split.system + split.tools + split.messages
       return [
-        { key: 'system', className: 'cdp-seg cdp-seg-system', width: percent * split.system / total },
-        { key: 'tools', className: 'cdp-seg cdp-seg-tools', width: percent * split.tools / total },
-        { key: 'messages', className: 'cdp-seg cdp-seg-messages', width: percent * split.messages / total },
+        { key: 'system', className: 'cdp-seg cdp-fam-system', width: percent * split.system / total },
+        { key: 'tools', className: 'cdp-seg cdp-fam-tools', width: percent * split.tools / total },
+        { key: 'messages', className: 'cdp-seg cdp-fam-messages', width: percent * split.messages / total },
       ]
     }
 
@@ -1752,24 +1824,31 @@ window.__ModuleLoader__.load({
         + plainNoticeChars + skillChars + developerChars
       const messageShare = chars => (messageChars <= 0 ? 0 : split.messages * chars / messageChars)
 
+      // The rows are grouped by family, in the same order as the three chips:
+      // the bar, the box grid and the list below print these rows in this order,
+      // so every category is one contiguous block in all three drawings.
       const rows = [
-        { key: 'prompt', family: 'messages', tokens: messageShare(userChars) },
-        { key: 'assistant', family: 'messages', tokens: messageShare(assistantChars) },
-        { key: 'toolcalls', family: 'messages', tokens: messageShare(toolCallChars) },
-        { key: 'mcptools', family: 'tools', tokens: toolShare(mcpToolChars) },
-        { key: 'systemtools', family: 'tools', tokens: toolShare(otherToolChars) },
         { key: 'system', family: 'system', tokens: noSections ? split.system : systemShare(systemChars) },
-        { key: 'skills', family: 'messages', tokens: messageShare(skillChars) },
         { key: 'mcpinstructions', family: 'system', tokens: systemShare(mcpChars) },
         { key: 'agents', family: 'system', tokens: systemShare(agentChars) },
         { key: 'sysmessages', family: 'system', tokens: systemShare(noticeChars) },
+        // A session without a tool catalog keeps the measured bucket on the row
+        // that owns it, so the rows still add up.
+        toolChars <= 0 && split.tools > 0
+          ? { key: 'systemtools', family: 'tools', tokens: split.tools }
+          : { key: 'mcptools', family: 'tools', tokens: toolShare(mcpToolChars) },
+        toolChars <= 0 && split.tools > 0
+          ? null
+          : { key: 'systemtools', family: 'tools', tokens: toolShare(otherToolChars) },
+        messageChars <= 0 && split.messages > 0
+          ? { key: 'prompt', family: 'messages', tokens: split.messages }
+          : { key: 'prompt', family: 'messages', tokens: messageShare(userChars) },
+        { key: 'assistant', family: 'messages', tokens: messageShare(assistantChars) },
+        { key: 'toolcalls', family: 'messages', tokens: messageShare(toolCallChars) },
+        { key: 'skills', family: 'messages', tokens: messageShare(skillChars) },
         { key: 'checkpoints', family: 'messages', tokens: messageShare(checkpointChars) },
         { key: 'notices', family: 'messages', tokens: messageShare(plainNoticeChars + developerChars) },
-      ].filter(row => row.tokens > 0)
-      // A session without a tool catalog or without message text keeps the
-      // measured bucket on the row that owns it, so the rows still add up.
-      if (toolChars <= 0 && split.tools > 0) rows.push({ key: 'systemtools', family: 'tools', tokens: split.tools })
-      if (messageChars <= 0 && split.messages > 0) rows.push({ key: 'prompt', family: 'messages', tokens: split.messages })
+      ].filter(row => row !== null && row.tokens > 0)
 
       const total = rows.reduce((sum, row) => sum + row.tokens, 0)
       const lastTurn = usage.lastTurn && typeof usage.lastTurn === 'object' ? usage.lastTurn : null
@@ -1804,7 +1883,7 @@ window.__ModuleLoader__.load({
       if (!compo || compo.total <= 0) return []
       return compo.rows.map(row => ({
         key: 'seg:' + row.key,
-        className: 'cdp-seg cdp-seg-' + row.key,
+        className: 'cdp-seg cdp-dot-' + row.key,
         width: percent * row.tokens / compo.total,
       }))
     }
@@ -1816,6 +1895,98 @@ window.__ModuleLoader__.load({
         className: segment.className,
         style: { width: segment.width.toFixed(2) + '%' },
       })
+    }
+
+    /**
+     * The same rows cut into boxes: the filled share of the grid distributed
+     * across the composition rows by largest remainder, so the boxes keep the
+     * bar's order and a row only loses its last box to another row's remainder.
+     * One box is a fixed number of tokens, so the grid is the bar quantised, not
+     * a second measurement.
+     */
+    function boxRuns(percent, compo) {
+      if (!compo || compo.total <= 0) return []
+      const filled = Math.max(0, Math.min(GRID_CELLS, Math.round(percent / 100 * GRID_CELLS)))
+      const runs = compo.rows.map(row => {
+        const exact = row.tokens / compo.total * filled
+        const count = Math.floor(exact)
+        return { key: row.key, count, rest: exact - count }
+      })
+      let assigned = runs.reduce((sum, run) => sum + run.count, 0)
+      const order = runs
+        .map((run, index) => ({ index, rest: run.rest }))
+        .sort((left, right) => right.rest - left.rest)
+      for (const item of order) {
+        if (assigned >= filled) break
+        runs[item.index].count += 1
+        assigned += 1
+      }
+      // A row too small for even one box still gets one, borrowed from the
+      // biggest row, so every row the bar paints is also on the grid: the bar
+      // keeps the exact size and the grid carries the colour.
+      for (const run of runs) {
+        if (run.count > 0) continue
+        const donor = runs.filter(other => other.count > 1).sort((left, right) => right.count - left.count)[0]
+        if (donor === undefined) break
+        donor.count -= 1
+        run.count = 1
+      }
+      return runs.filter(run => run.count > 0)
+    }
+
+    /**
+     * The prompt sections group by the prefix the harness writes: `tool:` is the
+     * documentation of one tool, `mcp:` the instructions of one server, and the
+     * rest name the part of the harness that wrote them. Every prefix with a
+     * section gets its category, and anything unknown falls into "other", so the
+     * tree can never leave a section out.
+     */
+    const SYSTEM_CATEGORY_MATCHERS = [
+      ['tool', name => name.startsWith('tool:')],
+      ['mcp', name => name.startsWith('mcp:') || name === 'mcp-resource-servers'],
+      ['harness', name => name.startsWith('harness:')],
+      ['deployment', name => name.startsWith('deployment:')],
+      ['context', name => name.startsWith('context:')],
+      ['ui', name => name.startsWith('ui:')],
+      ['app', name => name.startsWith('app:')],
+      ['team', name => /^(agent|subagent|custom-agent|team)(:|\b)/.test(name)],
+      ['other', () => true],
+    ]
+
+    function systemCategoryOf(name) {
+      for (const [key, match] of SYSTEM_CATEGORY_MATCHERS) {
+        if (match(name)) return key
+      }
+      return 'other'
+    }
+
+    /** The element inside a category: `tool:goal` is the element `goal`. */
+    function shortSectionName(name) {
+      const colon = name.indexOf(':')
+      return colon > 0 && colon < name.length - 1 ? name.slice(colon + 1) : name
+    }
+
+    /** Group the prompt sections by category, elements by size. */
+    function systemCategories(sections) {
+      const groups = new Map()
+      for (const section of Array.isArray(sections) ? sections : []) {
+        const key = systemCategoryOf(section.name)
+        const bucket = groups.get(key) || { key, tokens: 0, elements: [] }
+        bucket.tokens += section.tokens || 0
+        bucket.elements.push({
+          key: section.name,
+          name: section.name,
+          short: shortSectionName(section.name),
+          tokens: section.tokens || 0,
+        })
+        groups.set(key, bucket)
+      }
+      return [...groups.values()]
+        .map(group => ({
+          ...group,
+          elements: group.elements.sort((left, right) => right.tokens - left.tokens),
+        }))
+        .sort((left, right) => right.tokens - left.tokens)
     }
 
     function createStrip(ctx, t) {
@@ -1937,7 +2108,7 @@ window.__ModuleLoader__.load({
             className: 'cdp-cat',
             title: familyTitle(t, locale, stripCompo, familySplit, family, capacity),
           },
-            h('i', { className: 'cdp-dot-' + family, 'aria-hidden': true }),
+            h('i', { className: 'cdp-fam-' + family, 'aria-hidden': true }),
             h('span', { className: 'cdp-cat-label' }, t('strip.cat.' + family)),
             h('span', { className: 'cdp-cat-val' }, compact(familySplit[family], locale))))
 
@@ -2171,10 +2342,10 @@ window.__ModuleLoader__.load({
         }, [sessionId, systemText, systemResolved.source, systemResolved.seq])
 
         // The headline draws the window one of two ways: the bar keeps the exact
-        // proportions of the rows, the box grid counts quarter-percent cells. The
-        // control that switches them sits above both, and the bar is the default
-        // so the tab reads the way it did before the control existed; the choice
-        // is remembered for the next time the tab opens.
+        // proportions of the rows, the box grid counts boxes of a fixed number of
+        // tokens. The control that switches them sits above both, and the bar is
+        // the default so the tab reads the way it did before the control existed;
+        // the choice is remembered for the next time the tab opens.
         const [view, setView] = React.useState(readView)
         const chooseView = next => {
           setView(next)
@@ -2232,7 +2403,12 @@ window.__ModuleLoader__.load({
         const promptTools = prompt && Array.isArray(prompt.tools) && prompt.tools.length > 0
           ? prompt.tools
           : (logScan && Array.isArray(logScan.tools) ? logScan.tools : null)
-        const toolGroups = split ? groupTools(promptTools, split.tools) : null
+        // A deferred tool is not in the prompt, so it takes no share of the
+        // definitions and is not a row in the tree: the deferred figure owns it.
+        const activeTools = Array.isArray(promptTools)
+          ? promptTools.filter(tool => !(tool && tool.deferLoading === true))
+          : null
+        const toolGroups = split ? groupTools(activeTools, split.tools) : null
         const compactions = mergeCompactions(compactionRows(requests), logScan ? logScan.compactions : null)
         const logCompactionCount = compactions.reduce((sum, row) => (row.fromLog ? sum + 1 : sum), 0)
         const sysSplit = logScan ? logScan.split : null
@@ -2256,18 +2432,18 @@ window.__ModuleLoader__.load({
         })
         const fallbackRows = rowSplit
           ? [
-            { key: 'system', family: 'system', tokens: rowSplit.system },
-            { key: 'tools', family: 'tools', tokens: rowSplit.tools },
-            { key: 'messages', family: 'messages', tokens: rowSplit.messages },
+            { key: 'system', family: 'system', tokens: rowSplit.system, label: t('strip.cat.system') },
+            { key: 'tools', family: 'tools', tokens: rowSplit.tools, label: t('strip.cat.tools') },
+            { key: 'messages', family: 'messages', tokens: rowSplit.messages, label: t('strip.cat.messages') },
           ]
-          : (available ? [{ key: 'used', family: 'system', tokens: used }] : [])
+          : (available ? [{ key: 'used', family: 'system', tokens: used, label: t('break.used') }] : [])
         const breakRows = (compo === null || compo.rows.length === 0 ? fallbackRows : compo.rows)
           .map(row => ({
             key: row.key,
             family: row.family,
             tokens: row.tokens,
-            label: t('break.' + row.key),
-            title: t('break.' + row.key + '.title'),
+            label: row.label !== undefined ? row.label : t('break.' + row.key),
+            title: row.title !== undefined ? row.title : t('break.' + row.key + '.title'),
           }))
         const accountingRows = [
           compo !== null && compo.sinceCache !== undefined
@@ -2323,19 +2499,42 @@ window.__ModuleLoader__.load({
           h('span', { key: row.key + '-value', className: 'cdp-row-val cdp-muted' }, '~' + compact(row.tokens, locale)),
           h('span', { key: row.key + '-pct', className: 'cdp-row-pct' }, share(row.tokens, capacity)),
         ]
-        const breakList = [
-          ...breakRows.flatMap(breakRowNode),
-          ...(accountingRows.length > 0
-            ? [h('span', { key: 'break-sep', className: 'cdp-break-sep' }, '')]
-              .concat(accountingRows.flatMap(accountingNode))
-            : []),
-          ...(deferredRows.length > 0
-            ? [
-              h('span', { key: 'break-sep-deferred', className: 'cdp-break-sep' }, ''),
-              h('span', { key: 'break-deferred-title', className: 'cdp-break-group' }, t('break.deferred.title')),
-            ].concat(deferredRows.flatMap(deferredNode))
-            : []),
-        ]
+        // The breakdown groups its segments by category: one collapsible group
+        // per family, open by default, with the rows that belong to it. The
+        // group header prints the same total the bar draws for that block.
+        const familyGroups = compo === null
+          ? null
+          : FAMILIES.map(family => {
+            const rows = breakRows.filter(row => row.family === family)
+            if (rows.length === 0) return null
+            const tokens = rows.reduce((sum, row) => sum + row.tokens, 0)
+            return h('details', {
+              key: 'group:' + family,
+              className: 'cdp-group',
+              open: true,
+            },
+              h('summary', { className: 'cdp-group-summary' },
+                h('span', { className: 'cdp-group-title' },
+                  h('i', { className: 'cdp-fam-' + family, 'aria-hidden': true }),
+                  t('strip.cat.' + family)),
+                h('span', { className: 'cdp-group-val' }, '~' + compact(tokens, locale)),
+                h('span', { className: 'cdp-group-pct' }, share(tokens, capacity))),
+              h('div', { className: 'cdp-rows' }, rows.flatMap(breakRowNode)))
+          }).filter(Boolean)
+        const breakBlock = h('div', { className: 'cdp-break' },
+          familyGroups === null
+            ? h('div', { key: 'flat', className: 'cdp-rows' }, breakRows.flatMap(breakRowNode))
+            : familyGroups,
+          accountingRows.length > 0
+            ? h('div', { key: 'accounting', className: 'cdp-rows cdp-rows-split' },
+              accountingRows.flatMap(accountingNode))
+            : null,
+          deferredRows.length > 0
+            ? h('div', { key: 'deferred', className: 'cdp-rows cdp-rows-split' },
+              [h('span', { key: 'break-deferred-title', className: 'cdp-break-group' }, t('break.deferred.title'))]
+                .concat(deferredRows.flatMap(deferredNode)))
+            : null)
+        const hasBreak = breakRows.length > 0 || accountingRows.length > 0 || deferredRows.length > 0
 
         const usageInfo = usageDetail(usage)
         // The skill catalog is parsed from the prompt the loaded window carries.
@@ -2362,41 +2561,70 @@ window.__ModuleLoader__.load({
             ? split.system * (skills.chars / systemText.length)
             : Math.min(skillChars / 4, split ? split.system : skillChars / 4))
 
-        // The panel draws the same families the rows list: one segment per
-        // composition row, shaded inside its family.
+        // The panel draws the same rows the list below prints: one segment per
+        // composition row, in list order, in that row's colour.
         const segments = compo !== null
           ? barSegments(percent, compo)
           : segmentWidths(percent, rowSplit)
 
-        // The box view: the same window, cut into quarter-percent boxes and
-        // coloured by family, so each box is a quarter of the tokens and a
-        // quarter of the area of the boxes the panel drew before. The boxes fill
-        // in family order, so the grid reads system, then tools, then messages.
+        // The two drawings of the same composition. The bar keeps the exact
+        // proportions of the rows; the box grid cuts the same rows into boxes of
+        // a fixed number of tokens, each box in its row's colour, so the grid and
+        // the bar never disagree about what a colour means.
         const familySplit = familyTotals(compo, rowSplit)
         const gridPercent = available ? Math.min(100, used / capacity * 100) : 0
-        const gridCounts = cellCounts(gridPercent, familySplit)
+        const gridRuns = compo !== null
+          ? boxRuns(gridPercent, compo)
+          : (() => {
+            const counts = cellCounts(gridPercent, familySplit)
+            return FAMILIES.map((family, index) => ({ key: family, count: counts[index], family }))
+          })().filter(run => run.count > 0)
         const gridCells = []
-        for (let index = 0; index < GRID_CELLS; index += 1) {
-          const family = index < gridCounts[0]
-            ? 'system'
-            : index < gridCounts[0] + gridCounts[1]
-              ? 'tools'
-              : index < gridCounts[0] + gridCounts[1] + gridCounts[2]
-                ? 'messages'
-                : null
-          gridCells.push(h('span', { key: index, className: family ? 'cdp-cell cdp-cell-' + family : 'cdp-cell' }))
+        for (const run of gridRuns) {
+          for (let index = 0; index < run.count; index += 1) {
+            gridCells.push(h('span', {
+              key: run.key + ':' + index,
+              className: run.family ? 'cdp-cell cdp-fam-' + run.family : 'cdp-cell cdp-cell-' + run.key,
+            }))
+          }
         }
-        const familyChip = family => h('span', {
-          key: 'legend-' + family,
-          title: familyTitle(t, locale, compo, familySplit, family, capacity),
-        },
-          h('i', { className: 'cdp-dot-' + family, 'aria-hidden': true }),
-          t('strip.cat.' + family))
-        const viewNote = view === 'grid'
-          ? t('view.grid.note', {
-            cell: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(100 / GRID_CELLS),
-            size: compact(isNumber(capacity) ? capacity / GRID_CELLS : undefined, locale),
-          })
+        for (let index = gridCells.length; index < GRID_CELLS; index += 1) {
+          gridCells.push(h('span', { key: 'empty:' + index, className: 'cdp-cell' }))
+        }
+
+        // The three categories keep an identity colour of their own — the colour
+        // of their first row — and this bar is the window cut in three, the same
+        // split as the strip chips and the group headers below.
+        const familyWidth = family => (isNumber(capacity) && familySplit !== null
+          ? Math.max(0, Math.min(100, familySplit[family] / capacity * 100))
+          : 0)
+        const familyBar = familySplit === null
+          ? null
+          : h('div', { key: 'families', className: 'cdp-fambar', 'aria-hidden': true },
+            FAMILIES.map(family => h('span', {
+              key: 'band:' + family,
+              className: 'cdp-band cdp-fam-' + family,
+              style: { width: familyWidth(family).toFixed(2) + '%' },
+            })))
+        // The legend is the same in both drawings: the three categories, their
+        // colour and their share of the window.
+        const familyLegend = familySplit === null
+          ? null
+          : h('div', { key: 'legend', className: 'cdp-legend' },
+            FAMILIES.map(family => h('span', {
+              key: 'legend:' + family,
+              className: 'cdp-legend-item',
+              title: familyTitle(t, locale, compo, familySplit, family, capacity),
+            },
+              h('i', { className: 'cdp-fam-' + family, 'aria-hidden': true }),
+              h('span', { className: 'cdp-legend-name' }, t('strip.cat.' + family)),
+              h('span', { className: 'cdp-legend-pct' }, share(familySplit[family], capacity)))))
+
+        // One box is worth a fixed number of tokens; the caption says how many
+        // and never a percentage.
+        const boxSize = compact(isNumber(capacity) ? capacity / GRID_CELLS : undefined, locale)
+        const viewNote = view === 'grid' && isNumber(capacity)
+          ? t('view.grid.note', { size: boxSize })
           : t('view.bar.note')
         const viewHead = h('div', { className: 'cdp-viewhead' },
           h('div', { className: 'cdp-switch', role: 'group', 'aria-label': t('view.group') },
@@ -2404,7 +2632,7 @@ window.__ModuleLoader__.load({
               type: 'button',
               className: 'cdp-switch-btn',
               'aria-pressed': view === 'grid',
-              title: t('view.grid.title'),
+              title: t('view.grid.title', { size: boxSize }),
               onClick: () => chooseView('grid'),
             }, t('view.grid')),
             h('button', {
@@ -2415,16 +2643,10 @@ window.__ModuleLoader__.load({
               onClick: () => chooseView('bar'),
             }, t('view.bar')),
           ),
-          h('span', { className: 'cdp-view-note' }, viewNote),
+          familyBar,
         )
         const viewBody = view === 'grid'
-          ? [
-            available
-              ? h('div', { key: 'grid', className: 'cdp-grid', 'aria-hidden': true }, gridCells)
-              : null,
-            h('div', { key: 'legend', className: 'cdp-grid-legend' },
-              ['system', 'tools', 'messages'].map(familyChip)),
-          ].filter(Boolean)
+          ? (available ? h('div', { key: 'grid', className: 'cdp-grid', 'aria-hidden': true }, gridCells) : null)
           : h('div', { key: 'bar', className: 'cdp-tab-bar', 'aria-hidden': true },
             segments.map(segmentNode))
 
@@ -2440,10 +2662,10 @@ window.__ModuleLoader__.load({
           for (const row of toolSummary.byTool) toolExtra.set(row.name, row)
         }
         const toolLeaves = []
-        if (split && Array.isArray(promptTools) && promptTools.length > 0) {
+        if (split && Array.isArray(activeTools) && activeTools.length > 0) {
           let catalogSize = 0
           const sized = []
-          for (const tool of promptTools) {
+          for (const tool of activeTools) {
             const name = tool && typeof tool.name === 'string' ? tool.name : ''
             if (!name) continue
             const size = safeStringify(tool).length
@@ -2545,7 +2767,7 @@ window.__ModuleLoader__.load({
                 t('tools.server', { name: bucket.server, count: bucket.leaves.length }),
                 bucket.defs,
                 bucket.extra,
-                bucket.server,
+                t('tools.server.title', { name: bucket.server, count: bucket.leaves.length }),
               ),
               h('ul', { key: 'server-list', className: 'cdp-toolrows cdp-toolrows-nested' }, bucket.leaves.map(toolLeafRow)),
             ))),
@@ -2577,35 +2799,49 @@ window.__ModuleLoader__.load({
           h('span', { key: key + '-pct', className: 'cdp-row-pct' }, share(tokens, capacity)),
         ]
 
-        // Every numeric row shares one grid, so the value and share columns line
-        // up across the definitions, the calls and the results.
+        // Every numeric row shares one grid. The first two repeat the rows of the
+        // tools family with the same names and numbers the breakdown prints; the
+        // last two split the tool-call row the tree explains into the arguments
+        // it sent and the results it brought back.
+        const rowByKey = key => breakRows.find(row => row.key === key)
+        const callRow = rowByKey('toolcalls')
+        const callBase = toolSummary !== null ? toolSummary.callTokens + toolSummary.resultTokens : 0
+        const callPart = callBase > 0 ? toolSummary.callTokens / callBase : 0
+        const callTokens = callRow !== undefined
+          ? callRow.tokens * callPart
+          : (toolSummary !== null ? toolSummary.callTokens : 0)
+        const resultTokens = callRow !== undefined
+          ? Math.max(0, callRow.tokens - callTokens)
+          : (toolSummary !== null ? toolSummary.resultTokens : 0)
         const toolNumericRows = []
-        if (toolGroups !== null) {
+        for (const key of ['mcptools', 'systemtools']) {
+          const row = rowByKey(key)
+          if (row === undefined) continue
           toolNumericRows.push(toolNumericRow(
-            'definitions',
-            t('tools.definitions'),
-            t('tools.count', { count: toolGroups.toolCount }),
-            split.tools,
-            'cdp-dot-tools',
-            t('tools.title.definitions'),
+            key,
+            t('break.' + key),
+            undefined,
+            row.tokens,
+            'cdp-dot-' + key,
+            t('break.' + key + '.title'),
           ))
         }
-        if (toolSummary !== null) {
+        if (toolSummary !== null && callRow !== undefined) {
           toolNumericRows.push(
             toolNumericRow(
               'calls',
               t('tools.calls'),
-              t('tools.calls.count', { count: toolSummary.calls }),
-              toolSummary.callTokens,
-              'cdp-dot-tools',
+              undefined,
+              callTokens,
+              'cdp-dot-toolcalls',
               t('tools.title.calls'),
             ),
             toolNumericRow(
               'results',
               t('tools.results'),
-              t('tools.results.count', { count: toolSummary.results }),
-              toolSummary.resultTokens,
-              'cdp-dot-messages',
+              undefined,
+              resultTokens,
+              'cdp-dot-toolcalls',
               t('tools.title.results'),
             ),
           )
@@ -2701,27 +2937,62 @@ window.__ModuleLoader__.load({
           ),
           ])
 
+        // The fallback for a session whose log could not be read: the measured
+        // messages bucket re-cut by the text the window still holds. The rows
+        // keep the documented kinds, but they cannot be split per category.
         const messageSplitRows = toolSummary === null
           ? []
           : [
-            { key: 'user', label: t('messages.prompt'), title: t('messages.prompt.title'), tokens: toolSummary.userTokens },
-            { key: 'assistant', label: t('messages.assistant'), tokens: toolSummary.assistantTokens },
-            { key: 'reasoning', label: t('messages.reasoning'), tokens: toolSummary.reasoningTokens },
-            { key: 'notice', label: t('messages.notices'), title: t('messages.notices.title'), tokens: toolSummary.noticeTokens },
-            { key: 'checkpoint', label: t('messages.checkpoints'), title: t('messages.checkpoints.title'), tokens: toolSummary.checkpointTokens },
+            { key: 'user', label: t('messages.prompt'), title: t('messages.prompt.title'), tokens: toolSummary.userTokens, swatch: 'cdp-swatch-neutral' },
+            { key: 'assistant', label: t('messages.assistant'), tokens: toolSummary.assistantTokens, swatch: 'cdp-swatch-neutral' },
+            { key: 'reasoning', label: t('messages.reasoning'), tokens: toolSummary.reasoningTokens, swatch: 'cdp-swatch-neutral' },
+            { key: 'notice', label: t('messages.notices'), title: t('messages.notices.title'), tokens: toolSummary.noticeTokens, swatch: 'cdp-swatch-neutral' },
+            { key: 'checkpoint', label: t('messages.checkpoints'), title: t('messages.checkpoints.title'), tokens: toolSummary.checkpointTokens, swatch: 'cdp-swatch-neutral' },
           ].filter(row => row.tokens > 0)
 
-        const messagesSection = messageSplitRows.length === 0
+        // The messages section repeats every row of the family with the same
+        // names and the same numbers the breakdown prints. Messages has no
+        // second level to group: the kind of message is already the finest
+        // attribution the log supports, the family grouping is printed above,
+        // and inventing a category over it would only repeat that split. So the
+        // section stays flat, one row and one percentage per kind — and the two
+        // kinds whose detail lives in Tools say so on their own row.
+        const messageFamilyRows = compo === null
+          ? []
+          : compo.rows
+            .filter(row => row.family === 'messages')
+            .map(row => ({
+              key: row.key,
+              label: t('break.' + row.key),
+              title: t('break.' + row.key + '.title'),
+              tokens: row.tokens,
+              detailedInTools: row.key === 'toolcalls' || row.key === 'skills',
+            }))
+        const messageRows = messageFamilyRows.length > 0 ? messageFamilyRows : messageSplitRows
+        const messageSubNote = toolSummary !== null && toolSummary.reasoningTokens > 0
+          ? t('messages.reasoning.note', { value: '~' + compact(toolSummary.reasoningTokens, locale) })
+          : null
+
+        const messagesSection = messageRows.length === 0
           ? null
           : foldSection('messages', t('section.messages'),
             '~' + compact(familyTokens('messages') !== undefined ? familyTokens('messages') : (rowSplit ? rowSplit.messages : 0), locale),
             [
               h('p', { key: 'hint', className: 'cdp-hint' }, t('messages.hint')),
+              messageSubNote === null
+                ? null
+                : h('p', { key: 'reasoning', className: 'cdp-hint' }, messageSubNote),
               h('div', { key: 'rows', className: 'cdp-rows cdp-rows-tight' },
-                messageSplitRows.map(row => [
+                messageRows.map(row => [
                   h('span', { key: row.key + '-label', className: 'cdp-row-label', title: row.title },
-                    h('i', { className: 'cdp-swatch cdp-dot-messages', 'aria-hidden': true }),
-                    row.label),
+                    h('i', {
+                      className: 'cdp-swatch ' + (row.swatch !== undefined ? row.swatch : 'cdp-dot-' + row.key),
+                      'aria-hidden': true,
+                    }),
+                    row.label,
+                    row.detailedInTools
+                      ? h('span', { key: row.key + '-where', className: 'cdp-muted' }, ' · ' + t('messages.inTools'))
+                      : null),
                   h('span', { key: row.key + '-value', className: 'cdp-row-val' },
                     '~' + compact(row.tokens, locale)),
                   h('span', { key: row.key + '-pct', className: 'cdp-row-pct' },
@@ -2755,8 +3026,37 @@ window.__ModuleLoader__.load({
           noticeRows.sort((left, right) => (right.tokens || 0) - (left.tokens || 0))
         }
 
+        // The prompt sections grouped by the category their prefix names: tool,
+        // mcp, harness, deployment, context, ui, app, team and a catch-all, so
+        // every section lands under the part that wrote it and none is dropped.
+        // The categories are the same tree shape the tools section uses.
+        const systemGroups = compo === null ? [] : systemCategories(compo.systemRows)
+        const systemCategoryTokens = systemGroups.reduce((sum, group) => sum + group.tokens, 0)
+        const systemCategoryNode = group => h('details', {
+          key: 'syscat:' + group.key,
+          className: 'cdp-details cdp-syscat',
+        },
+          h('summary', {
+            className: 'cdp-summary cdp-summary-cols',
+            title: t('system.cat.' + group.key + '.hint'),
+          },
+            h('span', { className: 'cdp-summary-text' },
+              t('system.cat.' + group.key) + ' (' + group.elements.length + ')'),
+            h('span', { className: 'cdp-summary-val' }, '~' + compact(group.tokens, locale)),
+            h('span', { className: 'cdp-summary-pct' }, share(group.tokens, capacity))),
+          h('ul', { className: 'cdp-list' }, group.elements.flatMap(element => [
+            h('li', { key: 'el:' + element.key, className: 'cdp-item', title: element.name },
+              h('span', { className: 'cdp-mono' }, element.short)),
+            h('li', { key: 'el:' + element.key + '-value', className: 'cdp-item-val' },
+              '~' + compact(element.tokens, locale)),
+            h('li', { key: 'el:' + element.key + '-pct', className: 'cdp-item-pct' },
+              share(element.tokens, capacity)),
+          ])))
+
         const systemSection = foldSection('system', t('section.system'),
-          split ? '~' + compact(split.system, locale) : undefined,
+          systemGroups.length > 0
+            ? '~' + compact(systemCategoryTokens, locale)
+            : (split ? '~' + compact(split.system, locale) : undefined),
           [
             h('p', { key: 'hint', className: 'cdp-hint' }, t('section.system.hint')),
             systemResolved.source === 'log'
@@ -2764,29 +3064,21 @@ window.__ModuleLoader__.load({
               : (systemResolved.source === 'saved'
                 ? h('p', { key: 'source-saved', className: 'cdp-hint' }, t('system.saved'))
                 : null),
-            h('div', {
-              key: 'row',
-              className: 'cdp-rows cdp-rows-tight',
-              title: !systemText && split ? t('section.system.none') : undefined,
-            },
-              h('span', { className: 'cdp-row-label' }, t('row.system')),
-              h('span', { className: 'cdp-row-val' }, '~' + compact(mainSystemTokens, locale)),
-              h('span', { className: 'cdp-row-pct' }, share(mainSystemTokens, capacity)),
-            ),
-            compo !== null && compo.systemRows.length > 0
+            systemGroups.length > 0
               ? [
-                h('p', { key: 'sources-hint', className: 'cdp-hint' }, t('section.system.sources')),
-                h('ul', { key: 'sections', className: 'cdp-list' },
-                  compo.systemRows.slice(0, 40).map(row => [
-                    h('li', { key: 'sec:' + row.name, className: 'cdp-item', title: row.name },
-                      h('span', { className: 'cdp-mono' }, row.name)),
-                    h('li', { key: 'sec:' + row.name + '-value', className: 'cdp-item-val' },
-                      '~' + compact(row.tokens, locale)),
-                    h('li', { key: 'sec:' + row.name + '-pct', className: 'cdp-item-pct' },
-                      share(row.tokens, capacity)),
-                  ])),
+                h('p', { key: 'cats-hint', className: 'cdp-hint' }, t('section.system.categories')),
+                h('div', { key: 'cats', className: 'cdp-syscats' }, systemGroups.map(systemCategoryNode)),
               ]
-              : null,
+              : (split
+                ? h('div', {
+                  key: 'row',
+                  className: 'cdp-rows cdp-rows-tight',
+                  title: !systemText ? t('section.system.none') : undefined,
+                },
+                  h('span', { className: 'cdp-row-label' }, t('row.system')),
+                  h('span', { className: 'cdp-row-val' }, '~' + compact(mainSystemTokens, locale)),
+                  h('span', { className: 'cdp-row-pct' }, share(mainSystemTokens, capacity)))
+                : null),
             systemText
               ? h('details', { key: 'text', className: 'cdp-details' },
                 h('summary', { className: 'cdp-summary' },
@@ -2804,7 +3096,12 @@ window.__ModuleLoader__.load({
               : t('notices.count', { count: sysSplit.noticeCount }),
             [
               h('div', { key: 'row', className: 'cdp-rows cdp-rows-tight' },
-                h('span', { className: 'cdp-row-label' }, t('notices.count', { count: sysSplit.noticeCount })),
+                // The same label the breakdown prints for this row, with the
+                // block count beside it so the detail and the main list match.
+                h('span', { className: 'cdp-row-label' },
+                  h('i', { className: 'cdp-swatch cdp-dot-sysmessages', 'aria-hidden': true }),
+                  t('break.sysmessages'),
+                  h('span', { className: 'cdp-muted' }, ' · ' + t('notices.count', { count: sysSplit.noticeCount }))),
                 h('span', { className: 'cdp-row-val' }, '~' + compact(noticeSystemTokens, locale)),
                 h('span', { className: 'cdp-row-pct' }, share(noticeSystemTokens, capacity)),
               ),
@@ -2831,6 +3128,16 @@ window.__ModuleLoader__.load({
         const compactionSection = foldSection('compaction', t('section.compaction'),
           t('compaction.count', { count: compactions.length }),
           [
+            // The row this section belongs to in the breakdown, with the same
+            // name and number, so the detail covers the main list's Checkpoints.
+            rowByKey('checkpoints') !== undefined
+              ? h('div', { key: 'row', className: 'cdp-rows cdp-rows-tight' },
+                h('span', { className: 'cdp-row-label' },
+                  h('i', { className: 'cdp-swatch cdp-dot-checkpoints', 'aria-hidden': true }),
+                  t('break.checkpoints')),
+                h('span', { className: 'cdp-row-val' }, '~' + compact(rowByKey('checkpoints').tokens, locale)),
+                h('span', { className: 'cdp-row-pct' }, share(rowByKey('checkpoints').tokens, capacity)))
+              : null,
             compactions.length === 0
               ? h('p', { key: 'none', className: 'cdp-empty' }, t('section.compaction.none'))
               : h('div', { key: 'list', className: 'cdp-compactions' },
@@ -3010,10 +3317,10 @@ window.__ModuleLoader__.load({
             h('small', {}, t('row.used')),
           ),
           viewHead,
+          familyLegend,
           viewBody,
-          breakList.length > 0
-            ? h('div', { className: 'cdp-rows cdp-break' }, breakList)
-            : null,
+          h('p', { className: 'cdp-view-note' }, viewNote),
+          hasBreak ? breakBlock : null,
           toolSection,
           messagesSection,
           systemSection,
