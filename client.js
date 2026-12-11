@@ -966,6 +966,58 @@ window.__ModuleLoader__.load({
       return direct && typeof direct.events === 'function' ? direct : null
     }
 
+    /**
+     * The address the session log has to be read with. A subagent Session is not
+     * an ordinary Session: the Host rejects its own id (`session/agent-busy`)
+     * and asks for the durable parent address instead, so the address the
+     * session controller already holds is the one to send. Without a controller,
+     * or before it knows the session, the plain id is the only address left.
+     */
+    function sessionAddressOf(ctx, sessionId) {
+      const durable = address => {
+        if (!address || typeof address !== 'object') return null
+        if (typeof address.parentSessionId !== 'string' || typeof address.childSessionId !== 'string') return null
+        return {
+          kind: 'subagent',
+          parentSessionId: address.parentSessionId,
+          childSessionId: address.childSessionId,
+          // "unknown" asks the Host to skip the mode comparison, which keeps
+          // the read working while the descriptor has not arrived yet.
+          mode: typeof address.mode === 'string' ? address.mode : 'unknown',
+        }
+      }
+      try {
+        const sessions = typeof ctx.get === 'function' ? ctx.get('sessions') : undefined
+        if (sessions && typeof sessions === 'object') {
+          // The binding holds the exact address the controller opens the log
+          // with, so it wins over the catalog copy of the same address.
+          if (typeof sessions.binding === 'function') {
+            const binding = sessions.binding(sessionId)
+            const session = binding && binding.session
+            if (session && typeof session.sessionAddress === 'function') {
+              const address = session.sessionAddress()
+              if (address && typeof address === 'object' && address.kind === 'session') {
+                return { kind: 'session', sessionId }
+              }
+              const exact = durable(address)
+              if (exact !== null) return exact
+            }
+          }
+          if (typeof sessions.subagentAddress === 'function') {
+            const address = sessions.subagentAddress(sessionId)
+            if (address && typeof address === 'object') {
+              const catalogued = durable(address)
+              if (catalogued !== null) return catalogued
+              if (typeof address.kind === 'string') return address
+            }
+          }
+        }
+      } catch (error) {
+        /* an unreachable controller leaves the plain session address */
+      }
+      return { kind: 'session', sessionId }
+    }
+
     /** Build the panel rows from the compaction events a page carried. */
     function logCompactionRows(starts, summaries) {
       const rows = []
@@ -1258,8 +1310,12 @@ window.__ModuleLoader__.load({
       return { sections, noticeChars }
     }
 
-    /** Walk the session log backwards, one page at a time, collecting events. */
-    async function scanSessionLog(remote, sessionId, signal, onProgress) {
+    /**
+     * Walk the session log backwards, one page at a time, collecting events.
+     * The address comes from the session controller, so a subagent Session is
+     * read through its durable parent address instead of its own id.
+     */
+    async function scanSessionLog(remote, sessionId, address, signal, onProgress) {
       const starts = new Map()
       const summaries = new Map()
       const systems = []
@@ -1278,7 +1334,7 @@ window.__ModuleLoader__.load({
       let beforeSeq
       for (let page = 0; page < LOG_SCAN_PAGES; page += 1) {
         const request = {
-          address: { kind: 'session', sessionId },
+          address,
           maxMessages: LOG_SCAN_MESSAGES,
           turnWindow: { minMessages: 50, minTurns: 2 },
         }
@@ -1491,7 +1547,8 @@ window.__ModuleLoader__.load({
         return Promise.reject(new Error('session events Remote unavailable'))
       }
       const listeners = typeof onProgress === 'function' ? [onProgress] : []
-      const promise = scanSessionLog(remote, sessionId, new AbortController().signal, rows => {
+      const address = sessionAddressOf(ctx, sessionId)
+      const promise = scanSessionLog(remote, sessionId, address, new AbortController().signal, rows => {
         for (const listener of listeners) {
           try {
             listener(rows)
