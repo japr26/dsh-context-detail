@@ -1133,10 +1133,17 @@ window.__ModuleLoader__.load({
       if (event.type === 'system/message') entry.text = textOfBlocks(blocks)
       if (event.type === 'user/message') {
         // The harness writes part of its own content as user messages: the
-        // <system-reminder> block of every turn and the compaction checkpoints.
-        // They are told apart from what the person typed so the panel can show
-        // each one on its own line instead of calling all of it "your prompts".
-        entry.kind = 'prompt'
+        // <system-reminder> block of every turn, the runtime and time context,
+        // the skill catalog, the job and subagent notices and the compaction
+        // checkpoints. Only a message the person typed carries the `user`
+        // source, so the source — not the reminder marker alone — tells them
+        // apart: a harness notice without a reminder is still the harness.
+        const sourceKind = event.data && event.data.source && typeof event.data.source.kind === 'string'
+          ? event.data.source.kind
+          : ''
+        entry.kind = sourceKind === 'compact-checkpoint'
+          ? 'checkpoint'
+          : (sourceKind === '' || sourceKind === 'user' ? 'prompt' : 'notice')
         // The skill catalog travels inside a reminder, not inside the system
         // prompt, so the share it takes is measured from the block itself.
         entry.skillChars = 0
