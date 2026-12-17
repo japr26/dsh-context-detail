@@ -627,7 +627,12 @@ window.__ModuleLoader__.load({
       return 'var(--dsw-alias-state-success-primary)'
     }
 
-    /** Session totals and the prompt-cache hit rate, when the provider reported them. */
+    /**
+     * Session totals and the prompt-cache hit rate, when the provider reported
+     * them. The hit is the cached reads over every billed input token: reads,
+     * writes and uncached input. A cache write is input the provider stored
+     * instead of serving from the cache, so it belongs in the denominator.
+     */
     function usageDetail(usage) {
       if (!usage || typeof usage !== 'object') return null
       const read = isNumber(usage.cacheReadTokens) ? usage.cacheReadTokens : 0
@@ -636,7 +641,7 @@ window.__ModuleLoader__.load({
       const output = isNumber(usage.outputTokens) ? usage.outputTokens : 0
       const total = read + write + uncached
       if (total <= 0 && output <= 0) return null
-      const denominator = read + uncached
+      const denominator = total
       return {
         read,
         write,
@@ -898,6 +903,11 @@ window.__ModuleLoader__.load({
     // with a growing delay, so the strip and the panel recover on their own.
     const LOG_SCAN_RETRIES = 6
     const LOG_SCAN_RETRY_MS = 2000
+    // A finished turn's usage samples are all in the log by the time the
+    // Session's running bit falls back to false, so that edge is the cue to
+    // re-read the shared scan. A short settle keeps the read after the host's
+    // final durability push.
+    const TURN_END_RESCAN_DELAY_MS = 600
     const logScanCache = new Map()
     const logScanFailed = new Set()
 
@@ -1286,7 +1296,7 @@ window.__ModuleLoader__.load({
       let last = null
       for (const entry of turns.values()) if (last === null || entry.turn > last.turn) last = entry
       if (last === null) return null
-      const denominator = last.read + last.uncached
+      const denominator = last.read + last.write + last.uncached
       return {
         turn: last.turn,
         uncached: last.uncached,
@@ -1640,6 +1650,49 @@ window.__ModuleLoader__.load({
           /* one consumer failing must not stop the others */
         }
       }
+    }
+
+    // The running bit is shared by both consumers: remember what this page last
+    // saw for a session so an idle read cached before a turn ended is still
+    // recognised when a consumer remounts after the turn.
+    const sessionRunningSeen = new Map()
+    const turnEndRescanTimers = new Map()
+
+    /** Coalesce the per-session re-read the strip and the panel both ask for. */
+    function scheduleTurnEndRescan(sessionId) {
+      if (!sessionId || turnEndRescanTimers.has(sessionId)) return
+      const timer = setTimeout(() => {
+        turnEndRescanTimers.delete(sessionId)
+        // A queued prompt can open the next turn before the settle elapses;
+        // leave that turn alone and let its own end schedule the read.
+        if (sessionRunningSeen.get(sessionId) === true) return
+        invalidateLogScan(sessionId)
+      }, TURN_END_RESCAN_DELAY_MS)
+      turnEndRescanTimers.set(sessionId, timer)
+    }
+
+    /**
+     * Re-read the shared log scan when a running turn ends, so the per-turn
+     * cache hit and the log-backed rows show the finished turn instead of the
+     * last read taken while it was still streaming, without waiting for the
+     * next prompt. Both the strip and the panel use this, so the chip stays
+     * current with the panel closed.
+     */
+    function useTurnEndRescan(props) {
+      const sessionId = props.sessionId
+      const useSession = props.useSession
+      const running = useSession ? useSession(snapshot => (snapshot ? snapshot.running : undefined)) : undefined
+      React.useEffect(() => {
+        if (!sessionId) return
+        if (running === true) {
+          sessionRunningSeen.set(sessionId, true)
+          return
+        }
+        if (running !== false) return
+        if (sessionRunningSeen.get(sessionId) === true) scheduleTurnEndRescan(sessionId)
+        sessionRunningSeen.set(sessionId, false)
+      }, [sessionId, running])
+      return running
     }
 
     /** Newest turn the loaded history knows, which a fresh read has to cover. */
@@ -2078,6 +2131,8 @@ window.__ModuleLoader__.load({
         const pressure = useProjection ? useProjection('contextPressure') : undefined
         const breakdown = useProjection ? useProjection('contextBreakdown') : undefined
         const usageProjection = useProjection ? useProjection('tokenUsage') : undefined
+        // The chip refreshes itself when a turn ends, with the panel closed too.
+        useTurnEndRescan(props)
 
         React.useSyncExternalStore(
           React.useCallback(callback => ctx.locale.subscribe(callback), []),
@@ -2286,6 +2341,9 @@ window.__ModuleLoader__.load({
         const pressure = useProjection ? useProjection('contextPressure') : undefined
         const breakdown = useProjection ? useProjection('contextBreakdown') : undefined
         const usage = useProjection ? useProjection('tokenUsage') : undefined
+        // The running bit drives the turn-end re-read; the panel also waits
+        // for it before asking for a rescan because the history moved on.
+        const running = useTurnEndRescan(props)
         const useTrajectory = props.useTrajectory
         const trajectory = useTrajectory ? useTrajectory(snapshot => snapshot) : undefined
 
@@ -2474,11 +2532,14 @@ window.__ModuleLoader__.load({
         // usage sample, no tool calls and no message text, and none of that ever
         // changes on its own. When the history moves past the turn that read
         // measured, drop it once per turn so the per-turn cache hit, the tool rows
-        // and the messages split fill in by themselves.
+        // and the messages split fill in by themselves. A turn still running is
+        // left alone: its samples are partial and would cache a rate the turn has
+        // already moved past; useTurnEndRescan reads the finished turn instead.
         const newestKnownTurn = newestTurn(requests)
         const rescanRef = React.useRef({ turn: undefined })
         React.useEffect(() => {
           if (!sessionId || newestKnownTurn === undefined) return undefined
+          if (running === true) return undefined
           if (logScan === null || logState === 'running') return undefined
           if (scannedTurn(logScan) === newestKnownTurn) return undefined
           if (rescanRef.current.turn === newestKnownTurn) return undefined
@@ -2487,7 +2548,7 @@ window.__ModuleLoader__.load({
             invalidateLogScan(sessionId)
           }, 1200)
           return () => clearTimeout(timer)
-        }, [sessionId, newestKnownTurn, logScan, logState])
+        }, [sessionId, newestKnownTurn, logScan, logState, running])
         // The loaded window usually holds the newest request prompt, but after a
         // compaction (or a reload of a long session) it no longer does. The log
         // scan keeps the newest request header, which is the same catalog.
