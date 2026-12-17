@@ -608,6 +608,25 @@ window.__ModuleLoader__.load({
       return { entries, chars: block.length }
     }
 
+    /**
+     * Colour of a prompt-cache hit percentage, shared by the strip chip and
+     * the Session token usage rows. Red below 50 %, deep orange up to 60 %,
+     * orange up to 70 %, yellow up to 80 %, lime up to 90 %, and the theme's
+     * success green above that. The red and green follow the host palette;
+     * the two oranges are fixed, and the yellow and lime follow the host's
+     * colour scheme so they stay legible in light and dark.
+     */
+    function hitColor(percent) {
+      if (!isNumber(percent)) return undefined
+      const value = Math.max(0, Math.min(100, percent))
+      if (value < 50) return 'var(--dsw-alias-state-error-primary)'
+      if (value <= 60) return '#E85D04'
+      if (value <= 70) return '#FB8500'
+      if (value <= 80) return 'light-dark(#CA8A04,#FACC15)'
+      if (value <= 90) return 'light-dark(#65A30D,#A3E635)'
+      return 'var(--dsw-alias-state-success-primary)'
+    }
+
     /** Session totals and the prompt-cache hit rate, when the provider reported them. */
     function usageDetail(usage) {
       if (!usage || typeof usage !== 'object') return null
@@ -2185,6 +2204,8 @@ window.__ModuleLoader__.load({
         const turnHit = stripLastTurn && isNumber(stripLastTurn.hit) ? stripLastTurn.hit : undefined
         const cacheHit = turnHit !== undefined ? turnHit : sessionHit
         const cachePercent = isNumber(cacheHit) ? Math.max(0, Math.min(100, cacheHit)) : undefined
+        const cacheColor = hitColor(cachePercent)
+        const sessionHitColor = hitColor(sessionHit)
         const formatHit = value => (isNumber(value) ? (Math.round(value * 10) / 10) + '%' : '—')
         const cacheTitle = cachePercent === undefined
           ? undefined
@@ -2209,10 +2230,16 @@ window.__ModuleLoader__.load({
           },
             h('span', { className: 'cdp-cache-label' }, t('strip.cache')),
             h('span', { className: 'cdp-cache-bar', 'aria-hidden': true },
-              h('span', { className: 'cdp-cache-fill', style: { width: cachePercent.toFixed(1) + '%' } })),
-            h('span', { className: 'cdp-pct' }, formatHit(cachePercent)),
+              h('span', {
+                className: 'cdp-cache-fill',
+                style: { width: cachePercent.toFixed(1) + '%', background: cacheColor },
+              })),
+            h('span', { className: 'cdp-pct', style: { color: cacheColor } }, formatHit(cachePercent)),
             turnHit !== undefined && sessionHit !== undefined
-              ? h('span', { className: 'cdp-cache-session' },
+              ? h('span', {
+                className: 'cdp-cache-session',
+                style: sessionHitColor === undefined ? undefined : { color: sessionHitColor },
+              },
                 t('strip.cache.session', { value: formatHit(sessionHit) }))
               : null,
           )
@@ -3273,18 +3300,23 @@ window.__ModuleLoader__.load({
         const usageSection = usageInfo === null && hitRows.length === 0
           ? null
           : foldSection('usage', t('section.usage'),
-            sessionHit !== undefined ? (Math.round(sessionHit * 10) / 10) + '%' : undefined,
+            sessionHit !== undefined
+              ? h('span', { style: { color: hitColor(sessionHit) } }, (Math.round(sessionHit * 10) / 10) + '%')
+              : undefined,
             [
-            hitRows.map(row => h('div', { key: row.key, className: 'cdp-hit' },
-              h('span', { className: 'cdp-hit-label' }, row.label),
-              h('span', { className: 'cdp-hit-value' }, (Math.round(row.value * 10) / 10) + '%'),
-              h('span', { className: 'cdp-hit-bar', 'aria-hidden': true },
-                h('span', {
-                  className: 'cdp-hit-fill',
-                  style: { width: row.value.toFixed(1) + '%' },
-                }),
-              ),
-            )),
+            hitRows.map(row => {
+              const color = hitColor(row.value)
+              return h('div', { key: row.key, className: 'cdp-hit' },
+                h('span', { className: 'cdp-hit-label' }, row.label),
+                h('span', { className: 'cdp-hit-value', style: { color } }, (Math.round(row.value * 10) / 10) + '%'),
+                h('span', { className: 'cdp-hit-bar', 'aria-hidden': true },
+                  h('span', {
+                    className: 'cdp-hit-fill',
+                    style: { width: row.value.toFixed(1) + '%', background: color },
+                  }),
+                ),
+              )
+            }),
             usageInfo === null
               ? null
               : h('div', { key: 'rows', className: 'cdp-rows' },

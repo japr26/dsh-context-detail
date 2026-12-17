@@ -499,6 +499,7 @@ renderComponent(captured.strip)
     --dsw-alias-label-secondary: #9aa3ad;
     --dsw-alias-brand-primary: #4c8dff;
     --dsw-alias-state-success-primary: #3fb950;
+    --dsw-alias-state-error-primary: #f25a5a;
     --dsw-alias-state-warn-primary: #d29922;
     --dsw-alias-state-idle-primary: #3a3f46;
     --dsw-alias-bg-layer-2: #23262b;
