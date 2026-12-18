@@ -20,6 +20,19 @@ window.__ModuleLoader__.load({
       en: {
         'strip.label': 'Context',
         'strip.open': 'Open the context panel',
+        'strip.open.pressure': 'Context measured by the harness (pressure). Open the context panel',
+        'strip.open.heuristic': 'Context estimated by the heuristic. Open the context panel',
+        'mode.group': 'Measurement base',
+        'mode.pressure': 'Pressure',
+        'mode.pressure.title': 'Pressure — the harness measurement: the prompt size the provider reported for the latest request, adjusted by what the live surface has gained or lost since that sample. The total is measured; the rows share it in the same proportions as the heuristic breakdown.',
+        'mode.pressure.caption': 'Harness measurement; the rows share its total in proportion to the breakdown.',
+        'mode.heuristic': 'Heuristic',
+        'mode.heuristic.title': 'Heuristic — the estimate the rows add up to: DSH’s three heuristic buckets (system, tools and messages) at about four characters per token. It counts the reasoning the history keeps, so it can run above the provider prompt.',
+        'mode.heuristic.caption': 'Estimate from the rows, at about four characters per token; it counts the reasoning in the history.',
+        'mode.fallback.heuristic': 'No pressure measurement is available (the harness has not reported one, or it is 0): the heuristic estimate is shown instead.',
+        'mode.fallback.pressure': 'There is no heuristic breakdown to show: the pressure measurement is shown instead.',
+        'strip.mode.title.pressure': 'Active base: pressure, the harness measurement. Click to switch to the heuristic estimate.',
+        'strip.mode.title.heuristic': 'Active base: heuristic, the estimate the rows add up to. Click to switch to the pressure measurement.',
         'strip.cache': 'Cache',
         'strip.cache.session': 'session {value}',
         'strip.cache.title': 'Prompt-cache hit — last turn {last} · session {session}',
@@ -32,8 +45,7 @@ window.__ModuleLoader__.load({
         'strip.cat.sources': 'the sources the breakdown lists',
         'view.group': 'Breakdown view',
         'view.grid': 'Boxes',
-        'view.grid.title': 'One box per ~{size} tokens, in the colour of the row it belongs to',
-        'view.grid.note': '1 box = ~{size} tokens',
+        'view.grid.title': 'Boxes: the same composition quantised, each box in the colour of the row it belongs to',
         'view.bar': 'Bar',
         'view.bar.title': 'One segment per breakdown row, in list order and colour',
         'view.bar.note': '1 segment per breakdown row',
@@ -41,6 +53,7 @@ window.__ModuleLoader__.load({
         'panel.title': 'Context window',
         'panel.subtitle': 'What the model reads on the next request',
         'row.used': 'Used',
+        'row.used.title': 'The share of the context window the active measurement base occupies. The ⓘ beside it explains what the base measures and how the rows share its total.',
         'row.system': 'System prompt',
         'notices.count': '{count} blocks',
         'row.tools': 'Tools',
@@ -176,11 +189,27 @@ window.__ModuleLoader__.load({
         'break.deferred.title': 'Outside the window',
         'break.used': 'Used',
         'compaction.net': 'net saved {value}',
+        'panel.subtitle.pressure': 'The harness measurement: the last reported prompt, adjusted for what changed since that sample',
+        'panel.subtitle.heuristic': 'What the history keeps, estimated at about four characters per token',
+        'panel.note.pressure': 'Pressure mode is active: the total is the harness measurement — the prompt size the provider reported for the latest request, adjusted by what the live surface has gained or lost since that sample. When the heuristic breakdown is available, its three buckets — system prompt, tool catalog and messages, at about four characters per token — set the proportions, and the rows share the measured total out in those proportions. The used figure is the sum of the rows, so the percentage, the families, the bar, the legend, the box grid and the detail sections that repeat the breakdown (tools, messages, system prompt, added notices and checkpoints) all add up to that same total; the figure of each individual row is an estimated share, not a measurement of its own. Since cache stays the same in both modes because it accounts for cost, not occupancy; session token usage and context growth are the provider usage read from the log. Reads only the session; no model request is made.',
         'panel.note': 'The rows add up to the context in use: the three buckets the projection reports — system prompt, tool catalog and messages — are distributed over the sources the session log can attribute. The prompt sections that survive keep their own share, the tool schemas are split by server, and the message bucket is cut into prompts, responses, notices, skills and checkpoints; tool calls and their results travel as messages, so they are cut out of that bucket and attributed to Tools instead of billed twice. The rows are grouped in the three categories the bar draws, and the box grid is the same composition quantised: every box is worth the same number of tokens and takes the colour of its row. The used figure is the sum of the rows, so the percentage, the families and the details add up to it; the split is approximate, about four characters per token. Reads only the session; no model request is made.',
       },
       es: {
         'strip.label': 'Contexto',
         'strip.open': 'Abrir el panel de contexto',
+        'strip.open.pressure': 'Contexto · medición del harness (presión). Abrir el panel de contexto',
+        'strip.open.heuristic': 'Contexto · estimación heurística. Abrir el panel de contexto',
+        'mode.group': 'Base de medición',
+        'mode.pressure': 'Presión',
+        'mode.pressure.title': 'Presión — la medición del harness: el tamaño de prompt que el proveedor informó para la última petición, ajustado por lo que la superficie viva ganó o perdió desde esa muestra. El total es medido; las filas lo reparten en las mismas proporciones del desglose heurístico.',
+        'mode.pressure.caption': 'Medición del harness; las filas reparten su total en proporción al desglose.',
+        'mode.heuristic': 'Heurístico',
+        'mode.heuristic.title': 'Heurístico — la estimación a la que suman las filas: los tres bloques heurísticos de DSH (sistema, herramientas y mensajes) a unos cuatro caracteres por token. Cuenta el razonamiento que conserva el historial, así que puede superar al prompt del proveedor.',
+        'mode.heuristic.caption': 'Estimación de las filas, a unos cuatro caracteres por token; cuenta el razonamiento del historial.',
+        'mode.fallback.heuristic': 'No hay medición de presión disponible (el harness aún no informa una, o da 0): se muestra la estimación heurística.',
+        'mode.fallback.pressure': 'No hay desglose heurístico disponible: se muestra la medición de presión.',
+        'strip.mode.title.pressure': 'Base activa: presión, la medición del harness. Pulsa para cambiar al estimado heurístico.',
+        'strip.mode.title.heuristic': 'Base activa: heurístico, la estimación a la que suman las filas. Pulsa para cambiar a la medición de presión.',
         'strip.cache': 'Caché',
         'strip.cache.session': 'sesión {value}',
         'strip.cache.title': 'Acierto de caché — último turno {last} · sesión {session}',
@@ -193,8 +222,7 @@ window.__ModuleLoader__.load({
         'strip.cat.sources': 'las fuentes que lista el desglose',
         'view.group': 'Vista del desglose',
         'view.grid': 'Cuadros',
-        'view.grid.title': 'Un cuadro por cada ~{size} tokens, en el color de la fila a la que pertenece',
-        'view.grid.note': '1 cuadro = ~{size} tokens',
+        'view.grid.title': 'Cuadros: la misma composición cuantizada, cada cuadro en el color de la fila a la que pertenece',
         'view.bar': 'Barra',
         'view.bar.title': 'Un tramo por fila del desglose, en el orden y el color de la lista',
         'view.bar.note': '1 tramo por fila del desglose',
@@ -202,6 +230,7 @@ window.__ModuleLoader__.load({
         'panel.title': 'Ventana de contexto',
         'panel.subtitle': 'Lo que el modelo lee en la próxima petición',
         'row.used': 'En uso',
+        'row.used.title': 'La parte de la ventana de contexto que ocupa la base de medición activa. El ⓘ de al lado explica qué mide la base y cómo las filas reparten su total.',
         'row.system': 'Prompt del sistema',
         'notices.count': '{count} bloques',
         'row.tools': 'Herramientas',
@@ -337,7 +366,10 @@ window.__ModuleLoader__.load({
         'break.deferred.title': 'Fuera de la ventana',
         'break.used': 'En uso',
         'compaction.net': 'ahorro neto {value}',
+        'panel.subtitle.pressure': 'La medición del harness: el último prompt informado, ajustada por lo que cambió desde esa muestra',
+        'panel.subtitle.heuristic': 'Lo que conserva el historial, estimado a unos cuatro caracteres por token',
         'panel.note': 'Las filas suman el contexto en uso: los tres bloques que publica la proyección — prompt del sistema, catálogo de herramientas y mensajes — se reparten entre las fuentes que el registro de la sesión puede atribuir. Las secciones del prompt que sobreviven conservan su parte, los esquemas se dividen por servidor y el bloque de mensajes se corta en prompts, respuestas, avisos, skills y checkpoints; las llamadas y sus resultados viajan como mensajes, así que se descuentan de ese bloque y se atribuyen a Herramientas en vez de facturarse dos veces. Las filas se agrupan en las tres categorías que dibuja la barra, y la rejilla de cuadros es la misma composición cuantizada: cada cuadro vale la misma cantidad de tokens y lleva el color de su fila. La cifra en uso es la suma de las filas, así que el porcentaje, las familias y los detalles suman hasta ella; el reparto es aproximado, unos cuatro caracteres por token. Solo lee la sesión; no hace ninguna petición al modelo.',
+        'panel.note.pressure': 'Modo presión activo: el total es la medición del harness — el tamaño de prompt que el proveedor informó para la última petición, ajustado por lo que la superficie viva ganó o perdió desde esa muestra. Cuando hay desglose heurístico disponible, sus tres bloques — prompt del sistema, catálogo de herramientas y mensajes, a unos cuatro caracteres por token — fijan las proporciones, y las filas reparten entre ellas el total medido. La cifra en uso es la suma de las filas, así que el porcentaje, las familias, la barra, la leyenda, la rejilla de cuadros y las secciones de detalle que repiten el desglose (herramientas, mensajes, prompt del sistema, avisos añadidos y checkpoints) suman ese mismo total; la cifra de cada fila individual es una porción estimada, no una medición propia. «Desde caché» queda igual en ambos modos porque contabiliza coste, no ocupación; el consumo de la sesión y el crecimiento del contexto son el uso facturado por el proveedor leído del registro. Solo lee la sesión; no hace ninguna petición al modelo.',
       },
     }
 
@@ -408,7 +440,6 @@ window.__ModuleLoader__.load({
       '.cdp-tab-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}',
       '.cdp-tab-title{margin:0;font-size:13px;font-weight:600}',
       '.cdp-tab-fig{font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary);white-space:nowrap}',
-      '.cdp-tab-sub{margin:2px 0 0;color:var(--dsw-alias-label-secondary);font-size:11px}',
       '.cdp-tab-pct{font-size:26px;font-weight:600;line-height:1.2;margin:8px 0 10px;font-variant-numeric:tabular-nums}',
       '.cdp-tab-pct small{font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary);margin-left:8px}',
       '.cdp-tab-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1)}',
@@ -423,6 +454,32 @@ window.__ModuleLoader__.load({
       // stays unmistakable in either colour scheme: a brand fill would leave
       // white text at about 3:1 in the dark palette.
       '.cdp-switch-btn[aria-pressed="true"]{background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-layer-2);font-weight:600}',
+      // The measurement base (pressure or heuristic) is chosen once for the whole
+      // plugin. It looks like the view switch but sits on its own row above the
+      // headline in the panel, with the explanation of the active base in the ⓘ
+      // beside Used, and as a single pill on the strip so both consumers never
+      // disagree.
+      '.cdp-modes{display:flex;align-items:center;margin:0 0 6px}',
+      '.cdp-mode-switch{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1)}',
+      '.cdp-mode-btn{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:1.4;padding:3px 9px;border-radius:6px;cursor:pointer}',
+      '.cdp-mode-btn:hover{color:var(--dsw-alias-label-primary)}',
+      '.cdp-mode-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
+      '.cdp-mode-btn[aria-pressed="true"]{background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-layer-2);font-weight:600}',
+      // Informational prose is folded into a small ⓘ icon sitting to the right
+      // of the heading, the figure or the row it explains. The icon is a focusable
+      // note: its title and aria-label carry the full explanation, so the panel
+      // stays a short list of names and numbers until the text is asked for.
+      // The ⓘ is two thirds of its first size: 9.33px circle, 6px glyph.
+      '.cdp-info{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:9.33px;height:9.33px;padding:0;margin:0 0 0 3.5px;border:0.67px solid currentColor;border-radius:50%;background:transparent;color:var(--dsw-alias-label-secondary);font:700 6px/1 ui-sans-serif,system-ui,sans-serif;font-style:normal;letter-spacing:0;text-transform:none;vertical-align:middle;cursor:help;box-sizing:border-box;user-select:none}',
+      '.cdp-info:hover,.cdp-info:focus-visible{color:var(--dsw-alias-label-primary);outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
+      '.cdp-info-warn{color:var(--dsw-alias-state-warn-primary,var(--dsw-alias-label-primary))}',
+      '.cdp-section-title .cdp-info{display:inline-flex;margin-left:4px;position:relative;top:-1px}',
+      '.cdp-tab-pct .cdp-info{width:10.67px;height:10.67px;font-size:6.67px;margin-left:4.5px;position:relative;top:-2px}',
+      '.cdp-modebtn{appearance:none;font:inherit;font-size:10.5px;line-height:1.4;padding:2px 7px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap}',
+      '.cdp-modebtn:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}',
+      '.cdp-modebtn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
+      '.cdp-side-left{gap:6px}',
+      '@container (max-width:620px){.cdp-modebtn{display:none}}',
       '.cdp-fambar{display:flex;flex:1 1 auto;min-width:60px;height:8px;border-radius:4px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1)}',
       '.cdp-band{height:100%;min-width:1px}',
       '.cdp-band + .cdp-band{box-shadow:inset 1px 0 0 rgba(0,0,0,.3)}',
@@ -430,7 +487,6 @@ window.__ModuleLoader__.load({
       '.cdp-legend-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}',
       '.cdp-legend-item i{width:7px;height:7px;border-radius:2px;flex:0 0 auto}',
       '.cdp-legend-pct{color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}',
-      '.cdp-view-note{display:block;margin:6px 0 14px;color:var(--dsw-alias-label-secondary);font-size:10.5px;line-height:1.35;font-variant-numeric:tabular-nums}',
       // Forty columns of ten rows: one box per fixed number of tokens, each box
       // in its row's colour, the same colour the bar prints for that row.
       '.cdp-grid{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:1.5px;margin:0 0 10px}',
@@ -457,6 +513,9 @@ window.__ModuleLoader__.load({
       '.cdp-syscat .cdp-summary-cols,.cdp-syscat .cdp-list{grid-template-columns:minmax(0,1fr) 62px 50px}',
       '.cdp-syscat > .cdp-list{margin:4px 0 8px}',
       '.cdp-rows{display:grid;grid-template-columns:minmax(0,1fr) 62px 50px;gap:5px 10px;margin:0}',
+      '.cdp-row-label .cdp-info{width:8px;height:8px;font-size:5.33px;margin-left:1.5px;border-width:0.67px}',
+      '.cdp-toolhead .cdp-th-info{display:inline-flex;align-items:center;justify-content:flex-end;gap:1px;white-space:nowrap}',
+      '.cdp-toolhead .cdp-info{width:8px;height:8px;font-size:5.33px;margin-left:1.5px;border-width:0.67px}',
       '.cdp-break-group{grid-column:1 / -1;font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);opacity:.8;margin-top:1px}',
       '.cdp-rows-tight{margin-top:6px}',
       '.cdp-row-label{display:flex;align-items:center;gap:6px;color:var(--dsw-alias-label-secondary);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
@@ -513,7 +572,6 @@ window.__ModuleLoader__.load({
       '.cdp-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--dsw-alias-label-primary)}',
       '.cdp-pre{max-height:200px;overflow:auto;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;color:var(--dsw-alias-label-secondary)}',
       '.cdp-empty{margin:4px 0 0;color:var(--dsw-alias-label-secondary)}',
-      '.cdp-note{margin:16px 0 0;font-size:10.5px;line-height:1.45;color:var(--dsw-alias-label-secondary)}',
       '.cdp-compaction{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0 0 8px}',
       '.cdp-compaction-when{color:var(--dsw-alias-label-primary)}',
       '.cdp-compaction-meta{grid-column:1 / -1;color:var(--dsw-alias-label-secondary);font-size:11px;font-variant-numeric:tabular-nums}',
@@ -982,6 +1040,58 @@ window.__ModuleLoader__.load({
       } catch (error) {
         /* storage full or blocked: the panel still switches for this session */
       }
+    }
+
+    // The measurement base is one preference for the whole plugin: the strip,
+    // the panel and every figure they print about occupancy speak the same base.
+    // `pressure` is the harness measurement; `heuristic` is the estimate the
+    // breakdown rows add up to. It is remembered like the view, and both
+    // consumers subscribe to the same small store so switching from either one
+    // redraws the other at once.
+    const MODES = ['pressure', 'heuristic']
+    const MODE_STORE_KEY = 'dsh-context-detail:mode'
+    const DEFAULT_MODE = 'pressure'
+    const modeListeners = new Set()
+
+    function readMode() {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return DEFAULT_MODE
+        const stored = window.localStorage.getItem(MODE_STORE_KEY)
+        return MODES.includes(stored) ? stored : DEFAULT_MODE
+      } catch (error) {
+        return DEFAULT_MODE
+      }
+    }
+
+    function saveMode(mode) {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return
+        if (MODES.includes(mode)) window.localStorage.setItem(MODE_STORE_KEY, mode)
+      } catch (error) {
+        /* storage full or blocked: the choice still holds for this page */
+      }
+    }
+
+    let preferredMode = readMode()
+
+    function subscribeMode(listener) {
+      modeListeners.add(listener)
+      return () => { modeListeners.delete(listener) }
+    }
+
+    function modeSnapshot() {
+      return preferredMode
+    }
+
+    function setMode(mode) {
+      if (!MODES.includes(mode) || mode === preferredMode) return
+      preferredMode = mode
+      saveMode(mode)
+      for (const listener of [...modeListeners]) listener()
+    }
+
+    function toggleMode() {
+      setMode(preferredMode === 'pressure' ? 'heuristic' : 'pressure')
     }
 
     function resolveSessionRemote(ctx) {
@@ -2046,6 +2156,144 @@ window.__ModuleLoader__.load({
      * each in its own category hue: the segment, its row swatch and its label
      * always line up, so position and colour identify the same category.
      */
+    /**
+     * Rescale a heuristic composition to another total while keeping every
+     * internal proportion. Pressure mode uses it: the total is what the harness
+     * measured, and every row, prompt section and deferred figure follows that
+     * total in the proportion it had in the heuristic breakdown. Since cache is
+     * cost accounting, not a share of occupancy, it is left untouched.
+     */
+    function scaleComposition(compo, total) {
+      if (compo === null || compo.total <= 0 || !isNumber(total) || total <= 0) return compo
+      const factor = total / compo.total
+      const rows = compo.rows.map(row => ({ ...row, tokens: row.tokens * factor }))
+      // Adding the scaled parts back can leave a floating-point residual of an
+      // ulp or two; give it to the biggest row so the sum is exactly the total.
+      if (rows.length > 0) {
+        let sum = 0
+        let largest = 0
+        for (let index = 0; index < rows.length; index += 1) {
+          sum += rows[index].tokens
+          if (rows[index].tokens > rows[largest].tokens) largest = index
+        }
+        rows[largest] = { ...rows[largest], tokens: rows[largest].tokens + (total - sum) }
+      }
+      return {
+        ...compo,
+        rows,
+        systemRows: compo.systemRows.map(row => ({ ...row, tokens: row.tokens * factor })),
+        noticeTokens: compo.noticeTokens * factor,
+        deferred: compo.deferred.map(row => ({ ...row, tokens: row.tokens * factor })),
+        total,
+      }
+    }
+
+    /** The recut of the messages and tools figures, moved onto another base. */
+    function scaleToolUsage(summary, factor) {
+      if (summary === null || summary === undefined || !isNumber(factor) || factor === 1) return summary
+      const scaled = value => value * factor
+      return {
+        ...summary,
+        callTokens: scaled(summary.callTokens),
+        resultTokens: scaled(summary.resultTokens),
+        messagesTokens: scaled(summary.messagesTokens),
+        toolTotal: scaled(summary.toolTotal),
+        userTokens: scaled(summary.userTokens),
+        noticeTokens: scaled(summary.noticeTokens),
+        checkpointTokens: scaled(summary.checkpointTokens),
+        assistantTokens: scaled(summary.assistantTokens),
+        reasoningTokens: scaled(summary.reasoningTokens),
+        byTool: summary.byTool.map(row => ({ ...row, tokens: scaled(row.tokens) })),
+      }
+    }
+
+    /**
+     * The one place the strip and the panel decide what the context figures mean.
+     *
+     * The preference is a measurement base. `pressure` is the harness
+     * measurement: the prompt size the provider reported for the latest request,
+     * adjusted by what the live surface gained or lost since that sample
+     * (`contextPressure.projectedTokens`). `heuristic` is the estimate the rows
+     * add up to (`contextBreakdown`, about four characters per token, reasoning
+     * in the history included). The active base owns every figure printed about
+     * occupancy: total, percentage, families, rows, bar and grid.
+     *
+     * In pressure mode, when the heuristic breakdown exists, its rows are the
+     * proportions: the measured total is shared out among them with the same
+     * internal proportions, so the rows add up to the measured total. The total
+     * is measured; each individual row is an estimated share of it. Without a
+     * breakdown the measured total is shown alone, as one Used row.
+     *
+     * A base without data falls back to the other one: the provider has not
+     * reported pressure yet, the figure collapsed to 0, or there is no breakdown
+     * to split. `fallback` says which base is standing in; the saved preference
+     * is not overwritten, so the chosen base returns by itself when its data does.
+     */
+    function measureBase(input) {
+      const pressure = input.pressure
+      const capacity = isNumber(pressure && pressure.contextWindow) && pressure.contextWindow > 0
+        ? pressure.contextWindow
+        : undefined
+      const split = readSplit(input.breakdown)
+      const usage = input.usage && typeof input.usage === 'object' ? input.usage : null
+      const tools = Array.isArray(input.tools) ? input.tools : null
+      const deferredTools = Array.isArray(input.deferredTools) ? input.deferredTools : null
+      const heuristic = composition({
+        split,
+        used: split === null ? undefined : split.system + split.tools + split.messages,
+        capacity,
+        usage,
+        tools,
+        deferredTools,
+      })
+      const heuristicReady = heuristic !== null && heuristic.total > 0 && capacity !== undefined
+      const measured = isNumber(pressure && pressure.projectedTokens)
+        ? pressure.projectedTokens
+        : (isNumber(pressure && pressure.pressureTokens) ? pressure.pressureTokens : undefined)
+      const pressureReady = isNumber(measured) && measured > 0 && capacity !== undefined
+      const requested = MODES.includes(input.mode) ? input.mode : preferredMode
+      let active = requested
+      let fallback = null
+      if (requested === 'pressure' && !pressureReady) {
+        active = heuristicReady ? 'heuristic' : 'pressure'
+        fallback = heuristicReady ? 'heuristic' : null
+      } else if (requested === 'heuristic' && !heuristicReady) {
+        active = pressureReady ? 'pressure' : 'heuristic'
+        fallback = pressureReady ? 'pressure' : null
+      }
+      const scaledPressure = active === 'pressure' && pressureReady && heuristicReady
+      const factor = scaledPressure ? measured / heuristic.total : 1
+      const compo = scaledPressure ? scaleComposition(heuristic, measured) : heuristic
+      const rawToolSummary = usage !== null ? toolUsageTokens(usage, split) : null
+      const toolSummary = scaledPressure ? scaleToolUsage(rawToolSummary, factor) : rawToolSummary
+      const baseSplit = scaledPressure
+        ? { system: split.system * factor, tools: split.tools * factor, messages: split.messages * factor }
+        : split
+      const used = active === 'pressure'
+        ? (pressureReady ? measured : undefined)
+        : (heuristicReady ? heuristic.total : undefined)
+      const available = isNumber(used) && used > 0 && isNumber(capacity) && capacity > 0
+      const families = compo !== null && Array.isArray(compo.rows) && compo.rows.length > 0
+        ? familyTotals(compo, baseSplit)
+        : baseSplit
+      return {
+        requested,
+        active,
+        fallback,
+        capacity,
+        used,
+        available,
+        split,
+        baseSplit,
+        heuristic,
+        compo,
+        toolSummary,
+        families,
+        percent: available ? Math.min(100, Math.round(used / capacity * 100)) : 0,
+        sharePercent: available ? Math.min(100, used / capacity * 100) : 0,
+      }
+    }
+
     function barSegments(percent, compo) {
       if (!compo || compo.total <= 0) return []
       return compo.rows.map(row => ({
@@ -2062,6 +2310,23 @@ window.__ModuleLoader__.load({
         className: segment.className,
         style: { width: segment.width.toFixed(2) + '%' },
       })
+    }
+
+    /**
+     * A small ⓘ note: the explanatory prose of a heading, a number or a row is
+     * folded into an icon on its right instead of being printed as a paragraph.
+     * Native `title` and `aria-label` carry the whole text; the icon is
+     * focusable, so keyboard readers get it too.
+     */
+    function infoIcon(key, text, extraClass) {
+      return h('span', {
+        key: 'info:' + key,
+        className: 'cdp-info' + (extraClass ? ' ' + extraClass : ''),
+        role: 'note',
+        tabIndex: 0,
+        title: text,
+        'aria-label': text,
+      }, 'i')
     }
 
     /**
@@ -2234,44 +2499,28 @@ window.__ModuleLoader__.load({
         }, [props.sessionId])
 
         const locale = ctx.locale.getLocale().active
-        const capacity = isNumber(pressure && pressure.contextWindow) && pressure.contextWindow > 0
-          ? pressure.contextWindow
-          : undefined
-        const split = readSplit(breakdown)
-        // The headline is the sum of the rows the panel prints, so the
-        // percentage, the families and the details always add up to it. The
-        // provider-anchored projection is only a fallback: after a compaction it
-        // can be clamped to zero while the breakdown still has values.
-        const breakdownTotal = split === null ? undefined : split.system + split.tools + split.messages
-        const used = isNumber(breakdownTotal) && breakdownTotal > 0
-          ? breakdownTotal
-          : (isNumber(pressure && pressure.projectedTokens)
-            ? pressure.projectedTokens
-            : (isNumber(pressure && pressure.pressureTokens) ? pressure.pressureTokens : undefined))
-
-        if (used === undefined || capacity === undefined) return null
-
-        const percent = Math.min(100, Math.round(used / capacity * 100))
-        const sharePercent = Math.min(100, used / capacity * 100)
-        const stripToolSummary = logScan && logScan.usage ? toolUsageTokens(logScan.usage, split) : null
-        const rowSplit = split
-          ? {
-            system: split.system,
-            tools: stripToolSummary === null ? split.tools : stripToolSummary.toolTotal,
-            messages: stripToolSummary === null ? split.messages : stripToolSummary.messagesTokens,
-          }
-          : null
-        const stripCompo = composition({
-          split,
-          used,
-          capacity,
+        const mode = React.useSyncExternalStore(subscribeMode, modeSnapshot)
+        // The same base rule the panel uses, so the strip and the panel can
+        // never show different totals or different families for the same state.
+        const base = measureBase({
+          pressure,
+          breakdown,
+          mode,
           usage: logScan && logScan.usage ? logScan.usage : null,
           tools: logScan && Array.isArray(logScan.tools) ? logScan.tools : null,
           deferredTools: logScan && Array.isArray(logScan.deferredTools) ? logScan.deferredTools : null,
         })
+        const capacity = base.capacity
+        const used = base.used
+        if (!base.available || used === undefined || capacity === undefined) return null
+
+        const percent = base.percent
+        const sharePercent = base.sharePercent
+        const stripCompo = base.compo
+        const rowSplit = base.families
         const segments = stripCompo !== null
           ? barSegments(sharePercent, stripCompo)
-          : segmentWidths(sharePercent, rowSplit)
+          : segmentWidths(sharePercent, base.baseSplit)
         // The three chips print the family totals the bar draws, so the strip
         // and the panel never disagree about what "system", "tools" and
         // "messages" mean. Each chip names its family, so the colour of its dot
@@ -2313,6 +2562,15 @@ window.__ModuleLoader__.load({
           }
         }
 
+        const modeTitle = t('strip.mode.title.' + base.active)
+        const modeChip = h('button', {
+          type: 'button',
+          className: 'cdp-modebtn',
+          title: modeTitle,
+          'aria-label': modeTitle,
+          onClick: toggleMode,
+        }, t('mode.' + base.active))
+
         const cacheChip = cachePercent === undefined
           ? null
           : h('button', {
@@ -2339,13 +2597,13 @@ window.__ModuleLoader__.load({
           )
 
         return h('div', { className: 'cdp-root' },
-          h('div', { className: 'cdp-side cdp-side-left' }, cacheChip),
+          h('div', { className: 'cdp-side cdp-side-left' }, cacheChip, modeChip),
           h('div', { className: 'cdp-side cdp-side-right' },
           h('button', {
             type: 'button',
             className: 'cdp-strip',
-            title: t('strip.open'),
-            'aria-label': t('strip.open'),
+            title: t('strip.open.' + base.active),
+            'aria-label': t('strip.open.' + base.active),
             onClick: open,
           },
             h('span', { className: 'cdp-title' }, t('strip.label')),
@@ -2541,37 +2799,8 @@ window.__ModuleLoader__.load({
         }
 
         const locale = ctx.locale.getLocale().active
+        const mode = React.useSyncExternalStore(subscribeMode, modeSnapshot)
         try {
-        const capacity = isNumber(pressure && pressure.contextWindow) && pressure.contextWindow > 0
-          ? pressure.contextWindow
-          : undefined
-        const split = readSplit(breakdown)
-        // The headline is the sum of the rows the panel prints, so the
-        // percentage, the families and the details always add up to it. The
-        // provider-anchored projection is only a fallback: after a compaction it
-        // can be clamped to zero while the breakdown still has values.
-        const breakdownTotal = split === null ? undefined : split.system + split.tools + split.messages
-        const used = isNumber(breakdownTotal) && breakdownTotal > 0
-          ? breakdownTotal
-          : (isNumber(pressure && pressure.projectedTokens)
-            ? pressure.projectedTokens
-            : (isNumber(pressure && pressure.pressureTokens) ? pressure.pressureTokens : undefined))
-        const available = used !== undefined && capacity !== undefined
-        const percent = available ? Math.min(100, Math.round(used / capacity * 100)) : 0
-        const sharePercent = available ? Math.min(100, used / capacity * 100) : 0
-        // The measured messages bucket carries the tool calls and their results,
-        // so re-cut it from the session log: Tools keeps the catalog and adds the
-        // call arguments and result content, and Messages keeps conversation only.
-        const toolUsage = logScan && logScan.usage ? logScan.usage : null
-        const toolSummary = toolUsageTokens(toolUsage, split)
-        const rowSplit = split
-          ? {
-            system: split.system,
-            tools: toolSummary === null ? split.tools : toolSummary.toolTotal,
-            messages: toolSummary === null ? split.messages : toolSummary.messagesTokens,
-          }
-          : null
-
         const requests = trajectory && Array.isArray(trajectory.requests) ? trajectory.requests : []
         const prompt = latestPrompt(requests)
 
@@ -2607,6 +2836,31 @@ window.__ModuleLoader__.load({
         const activeTools = Array.isArray(promptTools)
           ? promptTools.filter(tool => !(tool && tool.deferLoading === true))
           : null
+        // The single base rule (see measureBase): the same one the strip uses.
+        // It runs after promptTools so in pressure mode the tool catalog also
+        // serves the measured total instead of the heuristic one.
+        const base = measureBase({
+          pressure,
+          breakdown,
+          mode,
+          usage: logScan && logScan.usage ? logScan.usage : null,
+          tools: promptTools,
+          deferredTools: logScan && Array.isArray(logScan.deferredTools) ? logScan.deferredTools : null,
+        })
+        const capacity = base.capacity
+        const split = base.baseSplit
+        const used = base.used
+        const available = base.available
+        const percent = base.percent
+        const sharePercent = base.sharePercent
+        // The measured messages bucket carries the tool calls and their results,
+        // so re-cut it from the session log: Tools keeps the catalog and adds the
+        // call arguments and result content, and Messages keeps conversation only.
+        // In pressure mode both figures follow the measured total (base.toolSummary
+        // is already rescaled), so the rows below still add up to the headline.
+        const toolUsage = logScan && logScan.usage ? logScan.usage : null
+        const toolSummary = base.toolSummary
+        const rowSplit = base.families
         const toolGroups = split ? groupTools(activeTools, split.tools) : null
         const compactions = mergeCompactions(compactionRows(requests), logScan ? logScan.compactions : null)
         const logCompactionCount = compactions.reduce((sum, row) => (row.fromLog ? sum + 1 : sum), 0)
@@ -2619,16 +2873,10 @@ window.__ModuleLoader__.load({
           ? Math.max(0, split.system - mainSystemTokens)
           : undefined
 
-        // The 2.0 breakdown: the measured window cut into every source the log
-        // can attribute, plus the two accounting rows and the deferred figures.
-        const compo = composition({
-          split,
-          used,
-          capacity,
-          usage: toolUsage,
-          tools: promptTools,
-          deferredTools: logScan && Array.isArray(logScan.deferredTools) ? logScan.deferredTools : null,
-        })
+        // The breakdown in the active base: in heuristic mode the measured
+        // buckets cut into every source the log can attribute; in pressure mode
+        // the same composition with every figure serving the measured total.
+        const compo = base.compo
         const fallbackRows = rowSplit
           ? [
             { key: 'system', family: 'system', tokens: rowSplit.system, label: t('strip.cat.system') },
@@ -2675,26 +2923,26 @@ window.__ModuleLoader__.load({
             .reduce((sum, row) => sum + row.tokens, 0))
 
         const breakRowNode = row => [
-          h('span', { key: row.key + '-label', className: 'cdp-row-label', title: row.title },
+          h('span', { key: row.key + '-label', className: 'cdp-row-label' },
             h('i', { className: 'cdp-swatch cdp-dot-' + row.key, 'aria-hidden': true }),
-            row.label),
+            row.label, row.title ? infoIcon(row.key, row.title) : null),
           h('span', { key: row.key + '-value', className: 'cdp-row-val' }, '~' + compact(row.tokens, locale)),
           h('span', { key: row.key + '-pct', className: 'cdp-row-pct' }, share(row.tokens, capacity)),
         ]
         const accountingNode = row => [
-          h('span', { key: row.key + '-label', className: 'cdp-row-label', title: row.title },
+          h('span', { key: row.key + '-label', className: 'cdp-row-label' },
             h('i', {
               className: row.key === 'free' ? 'cdp-swatch cdp-swatch-free' : 'cdp-swatch cdp-swatch-neutral',
               'aria-hidden': true,
             }),
-            row.label),
+            row.label, row.title ? infoIcon(row.key, row.title) : null),
           h('span', { key: row.key + '-value', className: 'cdp-row-val' }, '~' + compact(row.tokens, locale)),
           h('span', { key: row.key + '-pct', className: 'cdp-row-pct' }, share(row.tokens, capacity)),
         ]
         const deferredNode = row => [
-          h('span', { key: row.key + '-label', className: 'cdp-row-label cdp-muted', title: row.title },
+          h('span', { key: row.key + '-label', className: 'cdp-row-label cdp-muted' },
             h('i', { className: 'cdp-swatch cdp-swatch-free', 'aria-hidden': true }),
-            row.label + (row.count > 0 ? ' (' + row.count + ')' : '')),
+            row.label + (row.count > 0 ? ' (' + row.count + ')' : ''), row.title ? infoIcon(row.key, row.title) : null),
           h('span', { key: row.key + '-value', className: 'cdp-row-val cdp-muted' }, '~' + compact(row.tokens, locale)),
           h('span', { key: row.key + '-pct', className: 'cdp-row-pct' }, share(row.tokens, capacity)),
         ]
@@ -2816,21 +3064,20 @@ window.__ModuleLoader__.load({
             },
               h('i', { className: 'cdp-fam-' + family, 'aria-hidden': true }),
               h('span', { className: 'cdp-legend-name' }, t('strip.cat.' + family)),
-              h('span', { className: 'cdp-legend-pct' }, share(familySplit[family], capacity)))))
+              h('span', { className: 'cdp-legend-pct' }, share(familySplit[family], capacity)),
+              infoIcon('legend:' + family, familyTitle(t, locale, compo, familySplit, family, capacity)))))
 
-        // One box is worth a fixed number of tokens; the caption says how many
-        // and never a percentage.
-        const boxSize = compact(isNumber(capacity) ? capacity / GRID_CELLS : undefined, locale)
-        const viewNote = view === 'grid' && isNumber(capacity)
-          ? t('view.grid.note', { size: boxSize })
-          : t('view.bar.note')
+        // The bar keeps its one-line note in the ⓘ beside the view control.
+        // The box grid prints no token-per-box message: the drawing is the
+        // same composition quantised, and the size of a box is not advertised.
+        const viewNote = view === 'bar' ? t('view.bar.note') : null
         const viewHead = h('div', { className: 'cdp-viewhead' },
           h('div', { className: 'cdp-switch', role: 'group', 'aria-label': t('view.group') },
             h('button', {
               type: 'button',
               className: 'cdp-switch-btn',
               'aria-pressed': view === 'grid',
-              title: t('view.grid.title', { size: boxSize }),
+              title: t('view.grid.title'),
               onClick: () => chooseView('grid'),
             }, t('view.grid')),
             h('button', {
@@ -2841,6 +3088,10 @@ window.__ModuleLoader__.load({
               onClick: () => chooseView('bar'),
             }, t('view.bar')),
           ),
+          // The caption of the drawing is informational too: it lives in the
+          // ⓘ beside the view control (how many tokens one box is worth, or
+          // that there is one segment per breakdown row), not as a loose line.
+          viewNote === null ? null : infoIcon('view', viewNote),
           familyBar,
         )
         const viewBody = view === 'grid'
@@ -2935,9 +3186,8 @@ window.__ModuleLoader__.load({
         const toolTreeRow = (key, label, defs, extra, title) => h('summary', {
           key,
           className: 'cdp-summary cdp-summary-cols4',
-          title,
         },
-          h('span', { className: 'cdp-summary-text', title }, label),
+          h('span', { className: 'cdp-summary-text' }, label, title ? infoIcon(key + ':info', title) : null),
           h('span', { className: 'cdp-summary-val' }, '~' + compact(defs, locale)),
           h('span', { className: 'cdp-tool-total' }, '~' + compact(defs + extra, locale)),
           h('span', { className: 'cdp-summary-pct' }, share(defs + extra, capacity)),
@@ -2946,8 +3196,8 @@ window.__ModuleLoader__.load({
         const toolHead = hasToolTree
           ? h('div', { key: 'head', className: 'cdp-toolhead' },
             h('span', { key: 'label' }, ''),
-            h('span', { key: 'defs', title: t('tools.title.definitions') }, t('tools.column.defs')),
-            h('span', { key: 'total', title: t('tools.column.total.hint') }, t('tools.column.total')),
+            h('span', { key: 'defs', className: 'cdp-th-info' }, t('tools.column.defs'), infoIcon('defs', t('tools.title.definitions'))),
+            h('span', { key: 'total', className: 'cdp-th-info' }, t('tools.column.total'), infoIcon('total', t('tools.column.total.hint'))),
             h('span', { key: 'pct' }, t('tools.column.pct')),
           )
           : null
@@ -2990,9 +3240,10 @@ window.__ModuleLoader__.load({
         }
 
         const toolNumericRow = (key, label, detail, tokens, swatch, title) => [
-          h('span', { key: key + '-label', className: 'cdp-row-label', title },
+          h('span', { key: key + '-label', className: 'cdp-row-label' },
             h('i', { className: 'cdp-swatch ' + swatch, 'aria-hidden': true }),
-            detail === undefined ? label : label + ' · ' + detail),
+            detail === undefined ? label : label + ' · ' + detail,
+            title ? infoIcon(key, title) : null),
           h('span', { key: key + '-value', className: 'cdp-row-val' }, '~' + compact(tokens, locale)),
           h('span', { key: key + '-pct', className: 'cdp-row-pct' }, share(tokens, capacity)),
         ]
@@ -3047,9 +3298,11 @@ window.__ModuleLoader__.load({
 
         /**
          * One collapsible section below the Context window header; closed by
-         * default. `onOpen` lets a heavy body mount on the first expansion.
+         * default. `onOpen` lets a heavy body mount on the first expansion, and
+         * `info` is the explanatory prose of the section: it is not printed as
+         * a paragraph but folded into the ⓘ icon beside the section title.
          */
-        const foldSection = (key, title, meta, content, onOpen) => h('details', {
+        const foldSection = (key, title, meta, content, onOpen, info) => h('details', {
           key,
           className: 'cdp-section',
           ...(onOpen === undefined ? {} : {
@@ -3059,7 +3312,7 @@ window.__ModuleLoader__.load({
           }),
         },
           h('summary', { className: 'cdp-section-summary' },
-            h('span', { className: 'cdp-section-title' }, title),
+            h('span', { className: 'cdp-section-title' }, title, info ? infoIcon(key, info) : null),
             meta === undefined || meta === null ? null : h('span', { className: 'cdp-section-meta' }, meta),
           ),
           h('div', { className: 'cdp-section-body' }, content),
@@ -3068,7 +3321,6 @@ window.__ModuleLoader__.load({
         const toolSection = foldSection('tools', t('section.tools'),
           '~' + compact(familyTokens('tools') !== undefined ? familyTokens('tools') : (rowSplit ? rowSplit.tools : 0), locale),
           [
-          h('p', { key: 'hint', className: 'cdp-hint' }, t('section.tools.hint')),
           toolNumericRows.length > 0
             ? h('div', { key: 'rows', className: 'cdp-rows cdp-rows-tight' }, toolNumericRows)
             : null,
@@ -3082,10 +3334,11 @@ window.__ModuleLoader__.load({
             ? h('p', { key: 'scan', className: 'cdp-hint' }, t('tools.scan.unavailable'))
             : null,
           h('details', { key: 'skills', className: 'cdp-details' },
-            h('summary', { className: 'cdp-summary cdp-summary-cols4', title: t('tools.skills.title') },
+            h('summary', { className: 'cdp-summary cdp-summary-cols4' },
               h('span', { className: 'cdp-summary-text' },
                 t('tools.skills') + (skills ? ' (' + skills.entries.length + ')' : ''),
-                h('span', { className: 'cdp-muted' }, ' · ' + t('tools.skills.scope'))),
+                h('span', { className: 'cdp-muted' }, ' · ' + t('tools.skills.scope')),
+                infoIcon('skills', t('tools.skills.title') + (skills && skills.fromCatalog ? ' ' + t('tools.skills.catalog') : ''))),
               // A skill is not a tool: it has no definition in the tools bucket,
               // so the defs cell stays empty on purpose and the size it takes
               // inside the system prompt prints in the total column, aligned with
@@ -3127,13 +3380,10 @@ window.__ModuleLoader__.load({
                     : [],
                 ),
               ),
-                skills.fromCatalog
-                  ? h('p', { key: 'skills-hint', className: 'cdp-empty' }, t('tools.skills.catalog'))
-                  : null,
               ]
               : h('p', { className: 'cdp-empty' }, t('tools.skills.none')),
           ),
-          ])
+          ], undefined, t('section.tools.hint'))
 
         // The fallback for a session whose log could not be read: the measured
         // messages bucket re-cut by the text the window still holds. The rows
@@ -3176,13 +3426,9 @@ window.__ModuleLoader__.load({
           : foldSection('messages', t('section.messages'),
             '~' + compact(familyTokens('messages') !== undefined ? familyTokens('messages') : (rowSplit ? rowSplit.messages : 0), locale),
             [
-              h('p', { key: 'hint', className: 'cdp-hint' }, t('messages.hint')),
-              messageSubNote === null
-                ? null
-                : h('p', { key: 'reasoning', className: 'cdp-hint' }, messageSubNote),
               h('div', { key: 'rows', className: 'cdp-rows cdp-rows-tight' },
                 messageRows.map(row => [
-                  h('span', { key: row.key + '-label', className: 'cdp-row-label', title: row.title },
+                  h('span', { key: row.key + '-label', className: 'cdp-row-label' },
                     h('i', {
                       className: 'cdp-swatch ' + (row.swatch !== undefined ? row.swatch : 'cdp-dot-' + row.key),
                       'aria-hidden': true,
@@ -3190,13 +3436,14 @@ window.__ModuleLoader__.load({
                     row.label,
                     row.detailedInTools
                       ? h('span', { key: row.key + '-where', className: 'cdp-muted' }, ' · ' + t('messages.inTools'))
-                      : null),
+                      : null,
+                    row.title ? infoIcon(row.key, row.title) : null),
                   h('span', { key: row.key + '-value', className: 'cdp-row-val' },
                     '~' + compact(row.tokens, locale)),
                   h('span', { key: row.key + '-pct', className: 'cdp-row-pct' },
                     share(row.tokens, capacity)),
                 ])),
-            ])
+            ], undefined, t('messages.hint') + (messageSubNote === null ? '' : '\n\n' + messageSubNote))
 
         const noticeRows = []
         if (sysSplit) {
@@ -3236,10 +3483,10 @@ window.__ModuleLoader__.load({
         },
           h('summary', {
             className: 'cdp-summary cdp-summary-cols',
-            title: t('system.cat.' + group.key + '.hint'),
           },
             h('span', { className: 'cdp-summary-text' },
-              t('system.cat.' + group.key) + ' (' + group.elements.length + ')'),
+              t('system.cat.' + group.key) + ' (' + group.elements.length + ')',
+              infoIcon('syscat:' + group.key, t('system.cat.' + group.key + '.hint'))),
             h('span', { className: 'cdp-summary-val' }, '~' + compact(group.tokens, locale)),
             h('span', { className: 'cdp-summary-pct' }, share(group.tokens, capacity))),
           h('ul', { className: 'cdp-list' }, group.elements.flatMap(element => [
@@ -3262,15 +3509,8 @@ window.__ModuleLoader__.load({
         const systemSection = foldSection('system', t('section.system'),
           '~' + compact(systemFamilyTokens, locale) + ' · ' + share(systemFamilyTokens, capacity),
           [
-            h('p', { key: 'hint', className: 'cdp-hint' }, t('section.system.hint')),
-            systemResolved.source === 'log'
-              ? h('p', { key: 'source-log', className: 'cdp-hint' }, t('system.log'))
-              : (systemResolved.source === 'saved'
-                ? h('p', { key: 'source-saved', className: 'cdp-hint' }, t('system.saved'))
-                : null),
             systemGroups.length > 0
               ? [
-                h('p', { key: 'cats-hint', className: 'cdp-hint' }, t('section.system.categories')),
                 h('div', { key: 'cats', className: 'cdp-syscats' }, systemGroups.map(systemCategoryNode)),
               ]
               : (split
@@ -3294,7 +3534,11 @@ window.__ModuleLoader__.load({
                 h('pre', { className: 'cdp-pre' }, systemText.length > SYSTEM_STORE_CHARS ? systemText.slice(0, SYSTEM_STORE_CHARS) + '\n…' : systemText),
               )
               : null,
-          ])
+          ], undefined,
+          t('section.system.hint') + '\n\n' + t('section.system.categories')
+            + (systemResolved.source === 'log'
+              ? '\n\n' + t('system.log')
+              : (systemResolved.source === 'saved' ? '\n\n' + t('system.saved') : '')))
 
         const noticesSection = sysSplit && sysSplit.noticeCount > 0
           ? foldSection('notices', t('section.notices'),
@@ -3375,19 +3619,19 @@ window.__ModuleLoader__.load({
                       entry.output !== undefined ? t('compaction.summary') + ' ~' + compact(entry.output, locale) : null,
                     ].filter(Boolean).join('  ·  ')),
                 ))),
-            logCompactionCount > 0
-              ? h('p', { key: 'log', className: 'cdp-hint' }, logCompactionCount === 1
-                ? t('compaction.log.one')
-                : (logCompactionCount >= compactions.length
-                  ? t('compaction.log.all', { count: logCompactionCount })
-                  : t('compaction.log', { count: logCompactionCount })))
-              : null,
             logState === 'running'
               ? h('p', { key: 'reading', className: 'cdp-hint' }, t('compaction.reading'))
               : logState === 'failed'
                 ? h('p', { key: 'unavailable', className: 'cdp-hint' }, t('compaction.unavailable'))
                 : null,
-          ])
+          ], undefined,
+          logCompactionCount > 0
+            ? (logCompactionCount === 1
+              ? t('compaction.log.one')
+              : (logCompactionCount >= compactions.length
+                ? t('compaction.log.all', { count: logCompactionCount })
+                : t('compaction.log', { count: logCompactionCount })))
+            : undefined)
 
         const usageRow = (key, label, value, extra) => [
           h('span', { key: key + '-label', className: 'cdp-row-label' }, label),
@@ -3470,7 +3714,6 @@ window.__ModuleLoader__.load({
             growth === null
               ? [h('p', { key: 'empty', className: 'cdp-empty' }, t('growth.empty'))]
               : [
-                h('p', { key: 'hint', className: 'cdp-hint' }, t('growth.hint')),
                 h('svg', {
                   key: 'chart',
                   className: 'cdp-growth',
@@ -3515,23 +3758,42 @@ window.__ModuleLoader__.load({
                     ]))
                   : null,
               ],
-            () => setGrowthOpen(true))
+            () => setGrowthOpen(true), t('growth.hint'))
 
         return h('div', { className: 'cdp-tab' },
           h('div', { className: 'cdp-tab-head' },
-            h('h2', { className: 'cdp-tab-title' }, t('panel.title')),
+            h('h2', { className: 'cdp-tab-title' }, t('panel.title'), infoIcon('panel', t('panel.note' + (base.active === 'pressure' ? '.pressure' : '')))),
             h('span', { className: 'cdp-tab-fig' },
               available ? '~' + compact(used, locale) + ' / ' + compact(capacity, locale) : '—'),
           ),
-          h('p', { className: 'cdp-tab-sub' }, t('panel.subtitle')),
+          // The measurement base: one choice for the whole plugin. The strip
+          // has the same control, and both read and write the same store, so
+          // whichever one is used the other redraws on that base at once.
+          h('div', { className: 'cdp-modes' },
+            h('div', { className: 'cdp-mode-switch', role: 'group', 'aria-label': t('mode.group'), title: t('mode.group') },
+              MODES.map(value => h('button', {
+                key: 'mode:' + value,
+                type: 'button',
+                className: 'cdp-mode-btn',
+                'aria-pressed': base.active === value,
+                title: t('mode.' + value + '.title'),
+                onClick: () => setMode(value),
+              }, t('mode.' + value)))),
+          ),
           h('div', { className: 'cdp-tab-pct' },
             available ? percent + '%' : '—',
-            h('small', {}, t('row.used')),
+            h('small', { title: t('row.used.title') }, t('row.used')),
+            // The base explanation lives beside the usage figure it belongs
+            // to: what the active base measures, how the rows share its total
+            // and, when a base had to stand in for another, why.
+            infoIcon('used',
+              t('panel.subtitle.' + base.active) + ' ' + t('mode.' + base.active + '.caption')
+                + (base.fallback === null ? '' : ' ' + t('mode.fallback.' + base.fallback)),
+              base.fallback === null ? '' : 'cdp-info-warn'),
           ),
           viewHead,
           familyLegend,
           viewBody,
-          h('p', { className: 'cdp-view-note' }, viewNote),
           hasBreak ? breakBlock : null,
           toolSection,
           messagesSection,
@@ -3540,7 +3802,6 @@ window.__ModuleLoader__.load({
           compactionSection,
           usageSection,
           growthSection,
-          h('p', { className: 'cdp-note' }, t('panel.note')),
         )
         } catch (error) {
           console.error('[context-detail] panel render failed', error)
